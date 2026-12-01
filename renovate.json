@@ -6,6 +6,11 @@
     {
       "groupName": "Monthly Dependency Update",
       "matchManagers": ["nuget"]
+    },
+    {
+      "matchManagers": ["nuget"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
     }
   ]
 }
