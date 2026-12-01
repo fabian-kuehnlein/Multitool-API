@@ -75,33 +75,37 @@ public class CardRepository(AppDbContext db) : ICardRepository
 
     public async Task MoveCardAsync(Card card, long targetColumnId, int position)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync();
+        var strategy = db.Database.CreateExecutionStrategy();
+        await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync();
 
-        var sourceColumnId = card.ColumnId;
-        var sourceCards = await db.Cards
-            .Where(c => c.ColumnId == sourceColumnId && c.Id != card.Id)
-            .OrderBy(c => c.Position)
-            .ToListAsync();
-
-        for (var i = 0; i < sourceCards.Count; i++)
-            sourceCards[i].Position = i;
-
-        var targetCards = sourceColumnId == targetColumnId
-            ? sourceCards
-            : await db.Cards
-                .Where(c => c.ColumnId == targetColumnId)
+            var sourceColumnId = card.ColumnId;
+            var sourceCards = await db.Cards
+                .Where(c => c.ColumnId == sourceColumnId && c.Id != card.Id)
                 .OrderBy(c => c.Position)
                 .ToListAsync();
 
-        var clampedPosition = Math.Clamp(position, 0, targetCards.Count);
-        card.ColumnId = targetColumnId;
-        targetCards.Insert(clampedPosition, card);
+            for (var i = 0; i < sourceCards.Count; i++)
+                sourceCards[i].Position = i;
 
-        for (var i = 0; i < targetCards.Count; i++)
-            targetCards[i].Position = i;
+            var targetCards = sourceColumnId == targetColumnId
+                ? sourceCards
+                : await db.Cards
+                    .Where(c => c.ColumnId == targetColumnId)
+                    .OrderBy(c => c.Position)
+                    .ToListAsync();
 
-        await db.SaveChangesAsync();
-        await transaction.CommitAsync();
+            var clampedPosition = Math.Clamp(position, 0, targetCards.Count);
+            card.ColumnId = targetColumnId;
+            targetCards.Insert(clampedPosition, card);
+
+            for (var i = 0; i < targetCards.Count; i++)
+                targetCards[i].Position = i;
+
+            await db.SaveChangesAsync();
+            await transaction.CommitAsync();
+        });
     }
 
     public async Task ReplaceCardCategoriesAsync(Card card, IReadOnlyList<Category> categories)
