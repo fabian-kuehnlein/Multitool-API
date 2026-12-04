@@ -294,7 +294,7 @@ public class KanbanControllerTests
         var controller = GetController();
 
         // Act
-        var result = await controller.CreateCard(BOARD_ID, request);
+        var result = await controller.CreateCard(request);
 
         // Assert
         AssertEx.Created(result, _createCardResponse);
