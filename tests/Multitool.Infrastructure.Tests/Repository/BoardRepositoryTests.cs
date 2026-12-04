@@ -231,6 +231,84 @@ public class BoardRepositoryTests : RepositoryTestBase
         Assert.All(result.Categories, c => Assert.Equal(EntityState.Unchanged, Context.Entry(c).State));
     }
 
+    [Fact]
+    public async Task GetBoardForAccessCheckAsync_WhenBoardDoesNotExist_ReturnsNull()
+    {
+        // Arrange
+
+        // Act
+        var result = await _sut.GetBoardForAccessCheckAsync(999);
+
+        // Assert
+        Assert.Null(result);
+    }
+
+    // GetBoardByIdAsync
+
+    [Fact]
+    public async Task GetBoardByIdAsync_WhenBoardExists_ReturnsTrackedBoard()
+    {
+        // Arrange
+        var board = BoardTestData.CreateBoardWithTodoDoneColumns(_ownerId);
+        Context.Boards.Add(board);
+        await Context.SaveChangesAsync();
+        Context.ChangeTracker.Clear();
+
+        // Act
+        var result = await _sut.GetBoardByIdAsync(board.Id);
+
+        // Assert
+        Assert.NotNull(result);
+        AssertEx.AreEqual(board.Id, result!.Id);
+        AssertEx.AreEqual(board.Name, result.Name);
+        AssertEx.AreEqual(EntityState.Unchanged, Context.Entry(result).State);
+    }
+
+    [Fact]
+    public async Task GetBoardByIdAsync_WhenBoardDoesNotExist_ReturnsNull()
+    {
+        // Arrange
+
+        // Act
+        var result = await _sut.GetBoardByIdAsync(999);
+
+        // Assert
+        Assert.Null(result);
+    }
+
+    // GetColumnByIdAsync
+
+    [Fact]
+    public async Task GetColumnByIdAsync_WhenColumnExists_ReturnsColumnWithBoardMembers()
+    {
+        // Arrange
+        var board = await CreateBoardWithCardAsync();
+        var column = board.Board.Columns.OrderBy(c => c.Position).First();
+        Context.ChangeTracker.Clear();
+
+        // Act
+        var result = await _sut.GetColumnByIdAsync(column.Id);
+
+        // Assert
+        Assert.NotNull(result);
+        AssertEx.AreEqual(column.Id, result!.Id);
+        Assert.NotNull(result.Board);
+        AssertEx.AreEqual(2, result.Board.Members.Count);
+        AssertEx.AreEqual(EntityState.Unchanged, Context.Entry(result).State);
+    }
+
+    [Fact]
+    public async Task GetColumnByIdAsync_WhenColumnDoesNotExist_ReturnsNull()
+    {
+        // Arrange
+
+        // Act
+        var result = await _sut.GetColumnByIdAsync(999);
+
+        // Assert
+        Assert.Null(result);
+    }
+
     // AddBoardMemberAsync / RemoveBoardMemberAsync
 
     [Fact]
@@ -257,6 +335,28 @@ public class BoardRepositoryTests : RepositoryTestBase
     }
 
     [Fact]
+    public async Task AddBoardMemberAsync_WhenUserIsAlreadyMember_DoesNotDuplicateJoinRow()
+    {
+        // Arrange
+        var board = BoardTestData.CreateBoardWithTodoDoneColumns(_ownerId);
+        board.Members.Add(await Context.Users.FindAsync(_ownerId) ?? throw new InvalidOperationException());
+        board.Members.Add(await Context.Users.FindAsync(_memberId) ?? throw new InvalidOperationException());
+        Context.Boards.Add(board);
+        await Context.SaveChangesAsync();
+
+        var trackedBoard = await Context.Boards.Include(b => b.Members).FirstAsync(b => b.Id == board.Id);
+        var member = trackedBoard.Members.First(u => u.Id == _memberId);
+
+        // Act
+        await _sut.AddBoardMemberAsync(trackedBoard, member);
+
+        // Assert
+        AssertEx.AreEqual(2, trackedBoard.Members.Count);
+        Assert.Single(trackedBoard.Members, u => u.Id == _memberId);
+        AssertEx.AreEqual(EntityState.Unchanged, Context.Entry(trackedBoard).State);
+    }
+
+    [Fact]
     public async Task RemoveBoardMemberAsync_WhenUserRemoved_RemovesJoinRow()
     {
         // Arrange
@@ -278,6 +378,27 @@ public class BoardRepositoryTests : RepositoryTestBase
             .AsNoTracking()
             .FirstAsync(b => b.Id == board.Id);
         Assert.DoesNotContain(reloaded.Members, u => u.Id == _memberId);
+    }
+
+    [Fact]
+    public async Task RemoveBoardMemberAsync_WhenUserIsNotMember_LeavesBoardUnchanged()
+    {
+        // Arrange
+        var board = BoardTestData.CreateBoardWithTodoDoneColumns(_ownerId);
+        board.Members.Add(await Context.Users.FindAsync(_ownerId) ?? throw new InvalidOperationException());
+        Context.Boards.Add(board);
+        await Context.SaveChangesAsync();
+
+        var trackedBoard = await Context.Boards.Include(b => b.Members).FirstAsync(b => b.Id == board.Id);
+        var nonMember = await Context.Users.FindAsync(_memberId) ?? throw new InvalidOperationException();
+
+        // Act
+        await _sut.RemoveBoardMemberAsync(trackedBoard, nonMember);
+
+        // Assert
+        Assert.Single(trackedBoard.Members);
+        AssertEx.AreEqual(_ownerId, trackedBoard.Members[0].Id);
+        AssertEx.AreEqual(EntityState.Unchanged, Context.Entry(trackedBoard).State);
     }
 
     // SetBoardCategoriesAsync
@@ -305,6 +426,29 @@ public class BoardRepositoryTests : RepositoryTestBase
         AssertEx.AreEqual(2, reloaded.Categories.Count);
         Assert.Contains(reloaded.Categories, c => c.Id == eligible.Id);
         Assert.Contains(reloaded.Categories, c => c.Id == second.Id);
+    }
+
+    [Fact]
+    public async Task SetBoardCategoriesAsync_WhenCategoryIsRepeated_AddsOnlyOneJoinRow()
+    {
+        // Arrange
+        var (board, eligible, _, _, _) = await CreateBoardWithCategoriesAsync(_ownerId, whitelistCategories: false);
+        var trackedBoard = await Context.Boards
+            .Include(b => b.Categories)
+            .FirstAsync(b => b.Id == board.Id);
+        var trackedEligible = await Context.Categories.FirstAsync(c => c.Id == eligible.Id);
+
+        // Act
+        await _sut.SetBoardCategoriesAsync(trackedBoard, [trackedEligible, trackedEligible]);
+
+        // Assert
+        Context.ChangeTracker.Clear();
+        var reloaded = await Context.Boards
+            .Include(b => b.Categories)
+            .AsNoTracking()
+            .FirstAsync(b => b.Id == board.Id);
+        Assert.Single(reloaded.Categories);
+        AssertEx.AreEqual(eligible.Id, reloaded.Categories[0].Id);
     }
 
     // UpdateColumnOrderAsync
@@ -385,6 +529,26 @@ public class BoardRepositoryTests : RepositoryTestBase
     }
 
     [Fact]
+    public async Task UpdateBoardAsync_WhenBoardExists_PersistsChanges()
+    {
+        // Arrange
+        var board = BoardTestData.CreateBoardWithTodoDoneColumns(_ownerId);
+        Context.Boards.Add(board);
+        await Context.SaveChangesAsync();
+        board.Name = "Updated board";
+        board.Description = "Updated description";
+
+        // Act
+        await _sut.UpdateBoardAsync(board);
+
+        // Assert
+        Context.ChangeTracker.Clear();
+        var updated = await Context.Boards.AsNoTracking().FirstAsync(b => b.Id == board.Id);
+        AssertEx.AreEqual("Updated board", updated.Name);
+        AssertEx.AreEqual("Updated description", updated.Description);
+    }
+
+    [Fact]
     public async Task DeleteBoardAsync_WhenBoardExists_RemovesBoard()
     {
         // Arrange
@@ -398,5 +562,65 @@ public class BoardRepositoryTests : RepositoryTestBase
         // Assert
         var dbBoard = await Context.Boards.AsNoTracking().FirstOrDefaultAsync(b => b.Id == board.Id);
         Assert.Null(dbBoard);
+    }
+
+    [Fact]
+    public async Task CreateColumnAsync_WhenColumnIsValid_AddsColumn()
+    {
+        // Arrange
+        var board = BoardTestData.CreateBoardWithTodoDoneColumns(_ownerId);
+        Context.Boards.Add(board);
+        await Context.SaveChangesAsync();
+        var column = BoardTestData.CreateNumberedColumns(1)[0];
+        column.BoardId = board.Id;
+
+        // Act
+        var id = await _sut.CreateColumnAsync(column);
+
+        // Assert
+        Assert.True(id > 0);
+        var created = await Context.BoardColumns.AsNoTracking().FirstAsync(c => c.Id == id);
+        AssertEx.AreEqual(board.Id, created.BoardId);
+        AssertEx.AreEqual(column.Name, created.Name);
+        AssertEx.AreEqual(column.Position, created.Position);
+    }
+
+    [Fact]
+    public async Task UpdateColumnAsync_WhenColumnExists_PersistsChanges()
+    {
+        // Arrange
+        var board = BoardTestData.CreateBoardWithTodoDoneColumns(_ownerId);
+        Context.Boards.Add(board);
+        await Context.SaveChangesAsync();
+        var column = board.Columns[0];
+        column.Name = "Updated column";
+        column.Position = 5;
+
+        // Act
+        await _sut.UpdateColumnAsync(column);
+
+        // Assert
+        Context.ChangeTracker.Clear();
+        var updated = await Context.BoardColumns.AsNoTracking().FirstAsync(c => c.Id == column.Id);
+        AssertEx.AreEqual("Updated column", updated.Name);
+        AssertEx.AreEqual(5, updated.Position);
+    }
+
+    [Fact]
+    public async Task DeleteColumnAsync_WhenColumnExists_RemovesColumn()
+    {
+        // Arrange
+        var board = BoardTestData.CreateBoardWithTodoDoneColumns(_ownerId);
+        Context.Boards.Add(board);
+        await Context.SaveChangesAsync();
+        var column = board.Columns[0];
+
+        // Act
+        await _sut.DeleteColumnAsync(column);
+
+        // Assert
+        var deleted = await Context.BoardColumns.AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == column.Id);
+        Assert.Null(deleted);
     }
 }
