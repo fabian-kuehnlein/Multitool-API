@@ -452,6 +452,32 @@ public class BoardServiceTests
         _userContextMock.VerifyNoOtherCalls();
     }
 
+    [Fact]
+    public async Task DeleteBoardAsync_WhenBoardDoesNotExist_ThrowsNotFoundException()
+    {
+        // Arrange
+        _boardAccessServiceMock.Setup(s => s.EnsureAccessAsync(BoardAccess.Owner, BOARD_ID))
+            .Returns(Task.CompletedTask);
+        _getBoardByIdResponse = null;
+        var service = GetService();
+
+        // Act
+        Func<Task> act = async () => await service.DeleteBoardAsync(BOARD_ID);
+
+        // Assert
+        await AssertEx.Throws<NotFoundException>(act, $"Board with ID {BOARD_ID} not found.");
+
+        _boardAccessServiceMock.Verify(s => s.EnsureAccessAsync(BoardAccess.Owner, BOARD_ID), Times.Once);
+        _boardAccessServiceMock.VerifyNoOtherCalls();
+
+        _boardRepositoryMock.Verify(r => r.GetBoardByIdAsync(BOARD_ID), Times.Once);
+        _boardRepositoryMock.Verify(r => r.DeleteBoardAsync(It.IsAny<Board>()), Times.Never);
+        _boardRepositoryMock.VerifyNoOtherCalls();
+
+        _userRepositoryMock.VerifyNoOtherCalls();
+        _userContextMock.VerifyNoOtherCalls();
+    }
+
     // CreateColumnAsync
 
     [Fact]
@@ -577,6 +603,30 @@ public class BoardServiceTests
         _userContextMock.VerifyNoOtherCalls();
     }
 
+    [Fact]
+    public async Task UpdateColumnAsync_WhenColumnDoesNotExist_ThrowsNotFoundException()
+    {
+        // Arrange
+        _getColumnResponse = null;
+        var service = GetService();
+
+        // Act
+        Func<Task> act = async () => await service.UpdateColumnAsync(COLUMN_ID, "Renamed");
+
+        // Assert
+        await AssertEx.Throws<NotFoundException>(act, $"Column with ID {COLUMN_ID} not found.");
+
+        _boardAccessServiceMock.Verify(s => s.EnsureAccessAsync(BoardAccess.Column, COLUMN_ID), Times.Once);
+        _boardAccessServiceMock.VerifyNoOtherCalls();
+
+        _boardRepositoryMock.Verify(r => r.GetColumnByIdAsync(COLUMN_ID), Times.Once);
+        _boardRepositoryMock.Verify(r => r.UpdateColumnAsync(It.IsAny<BoardColumn>()), Times.Never);
+        _boardRepositoryMock.VerifyNoOtherCalls();
+
+        _userRepositoryMock.VerifyNoOtherCalls();
+        _userContextMock.VerifyNoOtherCalls();
+    }
+
     // DeleteColumnAsync
 
     [Fact]
@@ -598,6 +648,30 @@ public class BoardServiceTests
 
         _boardRepositoryMock.Verify(r => r.GetColumnByIdAsync(COLUMN_ID), Times.Once);
         _boardRepositoryMock.Verify(r => r.DeleteColumnAsync(column), Times.Once);
+        _boardRepositoryMock.VerifyNoOtherCalls();
+
+        _userRepositoryMock.VerifyNoOtherCalls();
+        _userContextMock.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task DeleteColumnAsync_WhenColumnDoesNotExist_ThrowsNotFoundException()
+    {
+        // Arrange
+        _getColumnResponse = null;
+        var service = GetService();
+
+        // Act
+        Func<Task> act = async () => await service.DeleteColumnAsync(COLUMN_ID);
+
+        // Assert
+        await AssertEx.Throws<NotFoundException>(act, $"Column with ID {COLUMN_ID} not found.");
+
+        _boardAccessServiceMock.Verify(s => s.EnsureAccessAsync(BoardAccess.Column, COLUMN_ID), Times.Once);
+        _boardAccessServiceMock.VerifyNoOtherCalls();
+
+        _boardRepositoryMock.Verify(r => r.GetColumnByIdAsync(COLUMN_ID), Times.Once);
+        _boardRepositoryMock.Verify(r => r.DeleteColumnAsync(It.IsAny<BoardColumn>()), Times.Never);
         _boardRepositoryMock.VerifyNoOtherCalls();
 
         _userRepositoryMock.VerifyNoOtherCalls();
@@ -684,6 +758,30 @@ public class BoardServiceTests
         _userContextMock.VerifyNoOtherCalls();
     }
 
+    [Fact]
+    public async Task GetBoardMembersAsync_WhenBoardDoesNotExist_ThrowsNotFoundException()
+    {
+        // Arrange
+        _getBoardForAccessCheckResponse = null;
+        _boardAccessServiceMock.Setup(s => s.EnsureAccessAsync(BoardAccess.Member, BOARD_ID))
+            .Returns(Task.CompletedTask);
+        var service = GetService();
+
+        // Act
+        Func<Task> act = async () => await service.GetBoardMembersAsync(BOARD_ID);
+
+        // Assert
+        await AssertEx.Throws<NotFoundException>(act, $"Board with ID {BOARD_ID} not found.");
+
+        _boardAccessServiceMock.Verify(s => s.EnsureAccessAsync(BoardAccess.Member, BOARD_ID), Times.Once);
+        _boardAccessServiceMock.VerifyNoOtherCalls();
+
+        _boardRepositoryMock.Verify(r => r.GetBoardForAccessCheckAsync(BOARD_ID), Times.Once);
+        _boardRepositoryMock.VerifyNoOtherCalls();
+        _userRepositoryMock.VerifyNoOtherCalls();
+        _userContextMock.VerifyNoOtherCalls();
+    }
+
     // AddBoardMemberAsync
 
     [Fact]
@@ -715,6 +813,34 @@ public class BoardServiceTests
         _boardRepositoryMock.Verify(r => r.GetBoardForAccessCheckAsync(BOARD_ID), Times.Once);
         _boardRepositoryMock.Verify(r => r.AddBoardMemberAsync(board, _getUserByUsernameResponse!), Times.Once);
         _boardRepositoryMock.VerifyNoOtherCalls();
+
+        _userContextMock.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task AddBoardMemberAsync_WhenBoardDoesNotExist_ThrowsNotFoundException()
+    {
+        // Arrange
+        _getBoardForAccessCheckResponse = null;
+        _boardAccessServiceMock.Setup(s => s.EnsureAccessAsync(BoardAccess.Owner, BOARD_ID))
+            .Returns(Task.CompletedTask);
+        var service = GetService();
+
+        // Act
+        Func<Task> act = async () => await service.AddBoardMemberAsync(BOARD_ID, "newmember");
+
+        // Assert
+        await AssertEx.Throws<NotFoundException>(act, $"Board with ID {BOARD_ID} not found.");
+
+        _boardAccessServiceMock.Verify(s => s.EnsureAccessAsync(BoardAccess.Owner, BOARD_ID), Times.Once);
+        _boardAccessServiceMock.VerifyNoOtherCalls();
+
+        _boardRepositoryMock.Verify(r => r.GetBoardForAccessCheckAsync(BOARD_ID), Times.Once);
+        _boardRepositoryMock.Verify(r => r.AddBoardMemberAsync(It.IsAny<Board>(), It.IsAny<User>()), Times.Never);
+        _boardRepositoryMock.VerifyNoOtherCalls();
+
+        _userRepositoryMock.Verify(r => r.GetUserByUsernameAsync(It.IsAny<string>()), Times.Never);
+        _userRepositoryMock.VerifyNoOtherCalls();
 
         _userContextMock.VerifyNoOtherCalls();
     }
@@ -837,6 +963,34 @@ public class BoardServiceTests
         _boardRepositoryMock.Verify(r => r.GetBoardForAccessCheckAsync(BOARD_ID), Times.Once);
         _boardRepositoryMock.Verify(r => r.RemoveBoardMemberAsync(board, _getUserByIdResponse!), Times.Once);
         _boardRepositoryMock.VerifyNoOtherCalls();
+
+        _userContextMock.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task RemoveBoardMemberAsync_WhenBoardDoesNotExist_ThrowsNotFoundException()
+    {
+        // Arrange
+        _getBoardForAccessCheckResponse = null;
+        _boardAccessServiceMock.Setup(s => s.EnsureAccessAsync(BoardAccess.Owner, BOARD_ID))
+            .Returns(Task.CompletedTask);
+        var service = GetService();
+
+        // Act
+        Func<Task> act = async () => await service.RemoveBoardMemberAsync(BOARD_ID, OTHER_USER_ID);
+
+        // Assert
+        await AssertEx.Throws<NotFoundException>(act, $"Board with ID {BOARD_ID} not found.");
+
+        _boardAccessServiceMock.Verify(s => s.EnsureAccessAsync(BoardAccess.Owner, BOARD_ID), Times.Once);
+        _boardAccessServiceMock.VerifyNoOtherCalls();
+
+        _boardRepositoryMock.Verify(r => r.GetBoardForAccessCheckAsync(BOARD_ID), Times.Once);
+        _boardRepositoryMock.Verify(r => r.RemoveBoardMemberAsync(It.IsAny<Board>(), It.IsAny<User>()), Times.Never);
+        _boardRepositoryMock.VerifyNoOtherCalls();
+
+        _userRepositoryMock.Verify(r => r.GetUserByIdAsync(It.IsAny<int>()), Times.Never);
+        _userRepositoryMock.VerifyNoOtherCalls();
 
         _userContextMock.VerifyNoOtherCalls();
     }
