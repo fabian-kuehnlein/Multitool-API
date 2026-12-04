@@ -11,8 +11,7 @@ public interface IBoardRepository
     Task<Board?> GetBoardForAccessCheckAsync(long boardId);
     Task<Board?> GetBoardByIdAsync(long boardId);
     Task<List<Category>> GetBoardCategoriesForValidationAsync(long boardId);
-    Task AddBoardCategoryAsync(Board board, Category category);
-    Task RemoveBoardCategoryAsync(Board board, Category category);
+    Task SetBoardCategoriesAsync(Board board, IReadOnlyList<Category> categories);
     Task<long> CreateBoardAsync(Board board);
     Task UpdateBoardAsync(Board board);
     Task DeleteBoardAsync(Board board);

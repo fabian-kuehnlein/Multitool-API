@@ -280,20 +280,21 @@ public class BoardRepositoryTests : RepositoryTestBase
         Assert.DoesNotContain(reloaded.Members, u => u.Id == _memberId);
     }
 
-    // AddBoardCategoryAsync / RemoveBoardCategoryAsync
+    // SetBoardCategoriesAsync
 
     [Fact]
-    public async Task AddBoardCategoryAsync_WhenCategoryIsNotWhitelisted_WritesJoinRow()
+    public async Task SetBoardCategoriesAsync_WhenCategoriesAreProvided_ReplacesWhitelistAtomically()
     {
         // Arrange
-        var (board, eligible, _, _, _) = await CreateBoardWithCategoriesAsync(_ownerId, whitelistCategories: false);
+        var (board, eligible, second, _, _) = await CreateBoardWithCategoriesAsync(_ownerId, whitelistCategories: false);
         var trackedBoard = await Context.Boards
             .Include(b => b.Categories)
             .FirstAsync(b => b.Id == board.Id);
-        var trackedCategory = await Context.Categories.FirstAsync(c => c.Id == eligible.Id);
+        var trackedEligible = await Context.Categories.FirstAsync(c => c.Id == eligible.Id);
+        var trackedSecond = await Context.Categories.FirstAsync(c => c.Id == second.Id);
 
         // Act
-        await _sut.AddBoardCategoryAsync(trackedBoard, trackedCategory);
+        await _sut.SetBoardCategoriesAsync(trackedBoard, [trackedEligible, trackedSecond]);
 
         // Assert
         Context.ChangeTracker.Clear();
@@ -301,47 +302,9 @@ public class BoardRepositoryTests : RepositoryTestBase
             .Include(b => b.Categories)
             .AsNoTracking()
             .FirstAsync(b => b.Id == board.Id);
-        Assert.Single(reloaded.Categories);
-        AssertEx.AreEqual(eligible.Id, reloaded.Categories[0].Id);
-    }
-
-    [Fact]
-    public async Task RemoveBoardCategoryAsync_WhenCategoryIsWhitelisted_RemovesJoinRowAndKeepsCardTags()
-    {
-        // Arrange
-        var (board, eligible, second, nonKanban, deleted) = await CreateBoardWithCategoriesAsync(_ownerId);
-        var column = board.Columns.First();
-        var card = CardTestData.PersistableCard(column.Id, "Tagged card", 0, _ownerId);
-        card.Categories.Add(eligible);
-        Context.Cards.Add(card);
-        await Context.SaveChangesAsync();
-
-        var trackedBoard = await Context.Boards
-            .Include(b => b.Categories)
-            .FirstAsync(b => b.Id == board.Id);
-        var trackedCategory = await Context.Categories.FirstAsync(c => c.Id == eligible.Id);
-
-        // Act
-        await _sut.RemoveBoardCategoryAsync(trackedBoard, trackedCategory);
-
-        // Assert
-        Context.ChangeTracker.Clear();
-        var reloadedBoard = await Context.Boards
-            .Include(b => b.Categories)
-            .AsNoTracking()
-            .FirstAsync(b => b.Id == board.Id);
-        AssertEx.AreEqual(3, reloadedBoard.Categories.Count);
-        Assert.DoesNotContain(reloadedBoard.Categories, c => c.Id == eligible.Id);
-        Assert.Contains(reloadedBoard.Categories, c => c.Id == second.Id);
-        Assert.Contains(reloadedBoard.Categories, c => c.Id == nonKanban.Id);
-        Assert.Contains(reloadedBoard.Categories, c => c.Id == deleted.Id);
-
-        var reloadedCard = await Context.Cards
-            .Include(c => c.Categories)
-            .AsNoTracking()
-            .FirstAsync(c => c.Id == card.Id);
-        Assert.Single(reloadedCard.Categories);
-        AssertEx.AreEqual(eligible.Id, reloadedCard.Categories[0].Id);
+        AssertEx.AreEqual(2, reloaded.Categories.Count);
+        Assert.Contains(reloaded.Categories, c => c.Id == eligible.Id);
+        Assert.Contains(reloaded.Categories, c => c.Id == second.Id);
     }
 
     // UpdateColumnOrderAsync

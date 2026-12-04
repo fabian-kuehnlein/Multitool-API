@@ -164,28 +164,17 @@ public class BoardRepository(AppDbContext db) : IBoardRepository
     }
 
     /// <summary>
-    /// Adds a category to the tracked board whitelist. The composite primary key of board_categories
-    /// makes repeated calls harmless.
+    /// Replaces the tracked board whitelist with the requested target categories.
+    /// The operation is atomic and idempotent for the same target state.
     /// </summary>
-    public async Task AddBoardCategoryAsync(Board board, Category category)
+    public async Task SetBoardCategoriesAsync(Board board, IReadOnlyList<Category> categories)
     {
-        if (board.Categories.Any(c => c.Id == category.Id))
-            return;
+        board.Categories.Clear();
+        foreach (var category in categories.DistinctBy(c => c.Id))
+        {
+            board.Categories.Add(category);
+        }
 
-        board.Categories.Add(category);
-        await db.SaveChangesAsync();
-    }
-
-    /// <summary>
-    /// Removes a category from the tracked board whitelist without touching card category joins.
-    /// </summary>
-    public async Task RemoveBoardCategoryAsync(Board board, Category category)
-    {
-        var existing = board.Categories.FirstOrDefault(c => c.Id == category.Id);
-        if (existing is null)
-            return;
-
-        board.Categories.Remove(existing);
         await db.SaveChangesAsync();
     }
 

@@ -12,7 +12,7 @@ public class KanbanController(
     ICardService cardService,
     IKanbanCategoryService kanbanCategoryService) : ControllerBase
 {
-    /// <summary>Returns all boards the current user is a member of.</summary>
+    /// <summary>Returns the accessible board overview list for the current user.</summary>
     [Authorize]
     [HttpGet("boards")]
     [Produces("application/json")]
@@ -39,7 +39,7 @@ public class KanbanController(
         return StatusCode(StatusCodes.Status201Created, id);
     }
 
-    /// <summary>Returns the full board including columns, cards, members and the category whitelist.</summary>
+    /// <summary>Returns board details for an accessible board.</summary>
     [Authorize]
     [HttpGet("boards/{boardId}")]
     [Produces("application/json")]
@@ -47,13 +47,13 @@ public class KanbanController(
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> GetBoardById(long boardId)
+    public async Task<IActionResult> GetBoard(long boardId)
     {
         var board = await boardService.GetBoardByIdAsync(boardId);
         return Ok(board);
     }
 
-    /// <summary>Updates the name and description of an owned board.</summary>
+    /// <summary>Updates board metadata.</summary>
     [Authorize]
     [HttpPut("boards/{boardId}")]
     [Produces("application/json")]
@@ -69,7 +69,7 @@ public class KanbanController(
         return NoContent();
     }
 
-    /// <summary>Deletes an owned board and its columns/cards.</summary>
+    /// <summary>Deletes a board.</summary>
     [Authorize]
     [HttpDelete("boards/{boardId}")]
     [Produces("application/json")]
@@ -84,7 +84,7 @@ public class KanbanController(
         return NoContent();
     }
 
-    /// <summary>Adds a column at the end of an accessible board.</summary>
+    /// <summary>Creates a column in an accessible board.</summary>
     [Authorize]
     [HttpPost("boards/{boardId}/columns")]
     [Produces("application/json")]
@@ -98,7 +98,7 @@ public class KanbanController(
         return NoContent();
     }
 
-    /// <summary>Renames an accessible column.</summary>
+    /// <summary>Renames a column in an accessible board.</summary>
     [Authorize]
     [HttpPut("columns/{columnId}")]
     [Produces("application/json")]
@@ -112,7 +112,7 @@ public class KanbanController(
         return NoContent();
     }
 
-    /// <summary>Applies the new positions for all supplied columns of a board in one request.</summary>
+    /// <summary>Reorders the columns of an accessible board.</summary>
     [Authorize]
     [HttpPut("boards/{boardId}/columns/order")]
     [Produces("application/json")]
@@ -120,14 +120,13 @@ public class KanbanController(
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> UpdateColumnOrder(
-        long boardId, [FromBody] Dictionary<long, int> positions)
+    public async Task<IActionResult> UpdateColumnOrder(long boardId, [FromBody] IReadOnlyDictionary<long, int> positions)
     {
         await boardService.UpdateColumnOrderAsync(boardId, positions);
         return NoContent();
     }
 
-    /// <summary>Deletes an accessible column; its cards are removed by database cascade.</summary>
+    /// <summary>Deletes a column in an accessible board.</summary>
     [Authorize]
     [HttpDelete("columns/{columnId}")]
     [Produces("application/json")]
@@ -141,7 +140,7 @@ public class KanbanController(
         return NoContent();
     }
 
-    /// <summary>Creates a card at the end of the target column.</summary>
+    /// <summary>Creates a card in an accessible board.</summary>
     [Authorize]
     [HttpPost("boards/{boardId}/cards")]
     [Produces("application/json")]
@@ -156,7 +155,7 @@ public class KanbanController(
         return StatusCode(StatusCodes.Status201Created, id);
     }
 
-    /// <summary>Returns a single card for a member of its board.</summary>
+    /// <summary>Returns a card from an accessible board.</summary>
     [Authorize]
     [HttpGet("cards/{cardId}")]
     [Produces("application/json")]
@@ -164,13 +163,13 @@ public class KanbanController(
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> GetCardById(long cardId)
+    public async Task<IActionResult> GetCard(long cardId)
     {
         var card = await cardService.GetCardByIdAsync(cardId);
         return Ok(card);
     }
 
-    /// <summary>Updates the title and description of a card.</summary>
+    /// <summary>Updates a card in an accessible board.</summary>
     [Authorize]
     [HttpPut("cards/{cardId}")]
     [Produces("application/json")]
@@ -185,7 +184,7 @@ public class KanbanController(
         return NoContent();
     }
 
-    /// <summary>Deletes an accessible card.</summary>
+    /// <summary>Deletes a card in an accessible board.</summary>
     [Authorize]
     [HttpDelete("cards/{cardId}")]
     [Produces("application/json")]
@@ -199,7 +198,7 @@ public class KanbanController(
         return NoContent();
     }
 
-    /// <summary>Moves a card inside its board and clamps the resulting position.</summary>
+    /// <summary>Moves a card to a target column and position in the same board.</summary>
     [Authorize]
     [HttpPatch("cards/{cardId}/move")]
     [Produces("application/json")]
@@ -228,33 +227,19 @@ public class KanbanController(
         return NoContent();
     }
 
-    /// <summary>Adds an owner category to the board whitelist.</summary>
+    /// <summary>Replaces the board category whitelist.</summary>
     [Authorize]
-    [HttpPost("boards/{boardId}/categories/{categoryId}")]
+    [HttpPut("boards/{boardId}/categories")]
     [Produces("application/json")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> AddBoardCategory(long boardId, int categoryId)
+    public async Task<IActionResult> SetBoardCategories(long boardId, [FromBody] SetBoardCategoriesRequest request)
     {
-        await kanbanCategoryService.AddCategoryToBoardAsync(boardId, categoryId);
-        return NoContent();
-    }
-
-    /// <summary>Removes a category from the board whitelist.</summary>
-    [Authorize]
-    [HttpDelete("boards/{boardId}/categories/{categoryId}")]
-    [Produces("application/json")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> RemoveBoardCategory(long boardId, int categoryId)
-    {
-        await kanbanCategoryService.RemoveCategoryFromBoardAsync(boardId, categoryId);
+        await kanbanCategoryService.SetBoardCategoriesAsync(boardId, request);
         return NoContent();
     }
 
@@ -287,7 +272,7 @@ public class KanbanController(
         return NoContent();
     }
 
-    /// <summary>Removes a user from an owned board.</summary>
+    /// <summary>Removes a member from an owned board.</summary>
     [Authorize]
     [HttpDelete("boards/{boardId}/members/{userId}")]
     [Produces("application/json")]

@@ -1,6 +1,7 @@
 using Mapster;
 using Moq;
 using Multitool.Application.Interfaces;
+using Multitool.Application.Models.Kanban;
 using Multitool.Application.Mappings;
 using Multitool.Application.Services;
 using Multitool.Domain.Entities.Categories;
@@ -24,8 +25,7 @@ public class KanbanCategoryServiceTests
     private List<Category> _getKanbanCategoriesForOwnerResponse;
 
     private Board? _whitelistBoard;
-    private Category? _addedCategory;
-    private Category? _removedCategory;
+    private IReadOnlyList<Category>? _setCategories;
 
     private const int USER_ID = 1;
     private const long BOARD_ID = 10;
@@ -56,8 +56,7 @@ public class KanbanCategoryServiceTests
     private KanbanCategoryService GetService()
     {
         _whitelistBoard = null;
-        _addedCategory = null;
-        _removedCategory = null;
+        _setCategories = null;
 
         _boardRepositoryMock.Reset();
         _categoryRepositoryMock.Reset();
@@ -68,19 +67,12 @@ public class KanbanCategoryServiceTests
         _boardRepositoryMock.Setup(r => r.GetBoardCategoriesForValidationAsync(It.IsAny<long>()))
             .ReturnsAsync(_getBoardCategoriesResponse);
 
-        _boardRepositoryMock.Setup(r => r.AddBoardCategoryAsync(It.IsAny<Board>(), It.IsAny<Category>()))
-            .Callback<Board, Category>((board, category) =>
+        _boardRepositoryMock
+            .Setup(r => r.SetBoardCategoriesAsync(It.IsAny<Board>(), It.IsAny<IReadOnlyList<Category>>()))
+            .Callback<Board, IReadOnlyList<Category>>((board, categories) =>
             {
                 _whitelistBoard = board;
-                _addedCategory = category;
-            })
-            .Returns(Task.CompletedTask);
-
-        _boardRepositoryMock.Setup(r => r.RemoveBoardCategoryAsync(It.IsAny<Board>(), It.IsAny<Category>()))
-            .Callback<Board, Category>((board, category) =>
-            {
-                _whitelistBoard = board;
-                _removedCategory = category;
+                _setCategories = categories;
             })
             .Returns(Task.CompletedTask);
 
@@ -190,28 +182,33 @@ public class KanbanCategoryServiceTests
         _categoryRepositoryMock.VerifyNoOtherCalls();
     }
 
-    // AddCategoryToBoardAsync
+    // SetBoardCategoriesAsync
 
     [Fact]
-    public async Task AddCategoryToBoardAsync_WhenOwnerAndCategoryIsAvailable_AddsCategoryToWhitelist()
+    public async Task SetBoardCategoriesAsync_WhenOwnerAndCategoriesAreAvailable_ReplacesWhitelist()
     {
         // Arrange
+        var request = BoardTestData.DefaultSetBoardCategoriesRequest;
         _boardAccessServiceMock.Setup(s => s.EnsureAccessAsync(BoardAccess.Owner, BOARD_ID))
             .Returns(Task.CompletedTask);
         var service = GetService();
 
         // Act
-        await service.AddCategoryToBoardAsync(BOARD_ID, CATEGORY_ID);
+        await service.SetBoardCategoriesAsync(BOARD_ID, request);
 
         // Assert
         AssertEx.AreEqual(BoardTestData.BoardWithCategories, _whitelistBoard);
-        AssertEx.AreEqual(CategoryTestData.KanbanCategory, _addedCategory);
 
         _boardAccessServiceMock.Verify(s => s.EnsureAccessAsync(BoardAccess.Owner, BOARD_ID), Times.Once);
         _boardAccessServiceMock.VerifyNoOtherCalls();
 
         _boardRepositoryMock.Verify(r => r.GetBoardForAccessCheckAsync(BOARD_ID), Times.Once);
-        _boardRepositoryMock.Verify(r => r.AddBoardCategoryAsync(_whitelistBoard!, _addedCategory!), Times.Once);
+        _boardRepositoryMock.Verify(
+            r => r.SetBoardCategoriesAsync(
+                _whitelistBoard!,
+                It.Is<IReadOnlyList<Category>>(categories =>
+                    categories.Select(c => c.Id).SequenceEqual(request.CategoryIds))),
+            Times.Once);
         _boardRepositoryMock.VerifyNoOtherCalls();
 
         _categoryRepositoryMock.Verify(r => r.GetKanbanCategoriesForOwnerAsync(USER_ID), Times.Once);
@@ -219,15 +216,16 @@ public class KanbanCategoryServiceTests
     }
 
     [Fact]
-    public async Task AddCategoryToBoardAsync_WhenUserIsNotOwner_ThrowsForbiddenException()
+    public async Task SetBoardCategoriesAsync_WhenUserIsNotOwner_ThrowsForbiddenException()
     {
         // Arrange
+        var request = BoardTestData.DefaultSetBoardCategoriesRequest;
         _boardAccessServiceMock.Setup(s => s.EnsureAccessAsync(BoardAccess.Owner, BOARD_ID))
             .ThrowsAsync(new ForbiddenException($"User {USER_ID} is not the owner of board {BOARD_ID}."));
         var service = GetService();
 
         // Act
-        Func<Task> act = async () => await service.AddCategoryToBoardAsync(BOARD_ID, CATEGORY_ID);
+        Func<Task> act = async () => await service.SetBoardCategoriesAsync(BOARD_ID, request);
 
         // Assert
         await AssertEx.Throws<ForbiddenException>(act, $"User {USER_ID} is not the owner of board {BOARD_ID}.");
@@ -235,34 +233,34 @@ public class KanbanCategoryServiceTests
         _boardAccessServiceMock.Verify(s => s.EnsureAccessAsync(BoardAccess.Owner, BOARD_ID), Times.Once);
         _boardAccessServiceMock.VerifyNoOtherCalls();
 
-        _boardRepositoryMock.Verify(r => r.GetBoardForAccessCheckAsync(It.IsAny<long>()), Times.Never);
-        _boardRepositoryMock.Verify(r => r.AddBoardCategoryAsync(It.IsAny<Board>(), It.IsAny<Category>()), Times.Never);
         _boardRepositoryMock.VerifyNoOtherCalls();
-
         _categoryRepositoryMock.VerifyNoOtherCalls();
     }
 
     [Fact]
-    public async Task AddCategoryToBoardAsync_WhenCategoryIsNotAvailable_ThrowsAndDoesNotModifyWhitelist()
+    public async Task SetBoardCategoriesAsync_WhenCategoryIsNotAvailable_ThrowsAndDoesNotModifyWhitelist()
     {
         // Arrange
+        var request = new SetBoardCategoriesRequest([CATEGORY_ID, 999]);
         _boardAccessServiceMock.Setup(s => s.EnsureAccessAsync(BoardAccess.Owner, BOARD_ID))
             .Returns(Task.CompletedTask);
-        _getKanbanCategoriesForOwnerResponse = [CategoryTestData.SecondKanbanCategory];
+        _getKanbanCategoriesForOwnerResponse = [CategoryTestData.KanbanCategory];
         var service = GetService();
 
         // Act
-        Func<Task> act = async () => await service.AddCategoryToBoardAsync(BOARD_ID, CATEGORY_ID);
+        Func<Task> act = async () => await service.SetBoardCategoriesAsync(BOARD_ID, request);
 
         // Assert
         await AssertEx.Throws<CategoryNotAvailableForModuleException>(
-            act, $"Category with ID {CATEGORY_ID} is not available for the kanban module.");
+            act, "Category with ID 999 is not available for the kanban module.");
 
         _boardAccessServiceMock.Verify(s => s.EnsureAccessAsync(BoardAccess.Owner, BOARD_ID), Times.Once);
         _boardAccessServiceMock.VerifyNoOtherCalls();
 
         _boardRepositoryMock.Verify(r => r.GetBoardForAccessCheckAsync(BOARD_ID), Times.Once);
-        _boardRepositoryMock.Verify(r => r.AddBoardCategoryAsync(It.IsAny<Board>(), It.IsAny<Category>()), Times.Never);
+        _boardRepositoryMock.Verify(
+            r => r.SetBoardCategoriesAsync(It.IsAny<Board>(), It.IsAny<IReadOnlyList<Category>>()),
+            Times.Never);
         _boardRepositoryMock.VerifyNoOtherCalls();
 
         _categoryRepositoryMock.Verify(r => r.GetKanbanCategoriesForOwnerAsync(USER_ID), Times.Once);
@@ -270,16 +268,17 @@ public class KanbanCategoryServiceTests
     }
 
     [Fact]
-    public async Task AddCategoryToBoardAsync_WhenBoardDoesNotExist_ThrowsNotFoundException()
+    public async Task SetBoardCategoriesAsync_WhenBoardDoesNotExist_ThrowsNotFoundException()
     {
         // Arrange
+        var request = BoardTestData.DefaultSetBoardCategoriesRequest;
         _boardAccessServiceMock.Setup(s => s.EnsureAccessAsync(BoardAccess.Owner, BOARD_ID))
             .Returns(Task.CompletedTask);
         _getBoardForAccessCheckResponse = null;
         var service = GetService();
 
         // Act
-        Func<Task> act = async () => await service.AddCategoryToBoardAsync(BOARD_ID, CATEGORY_ID);
+        Func<Task> act = async () => await service.SetBoardCategoriesAsync(BOARD_ID, request);
 
         // Assert
         await AssertEx.Throws<NotFoundException>(act, $"Board with ID {BOARD_ID} not found.");
@@ -288,111 +287,9 @@ public class KanbanCategoryServiceTests
         _boardAccessServiceMock.VerifyNoOtherCalls();
 
         _boardRepositoryMock.Verify(r => r.GetBoardForAccessCheckAsync(BOARD_ID), Times.Once);
-        _boardRepositoryMock.Verify(r => r.AddBoardCategoryAsync(It.IsAny<Board>(), It.IsAny<Category>()), Times.Never);
-        _boardRepositoryMock.VerifyNoOtherCalls();
-
-        _categoryRepositoryMock.VerifyNoOtherCalls();
-    }
-
-    // RemoveCategoryFromBoardAsync
-
-    [Fact]
-    public async Task RemoveCategoryFromBoardAsync_WhenOwnerAndCategoryIsAvailable_RemovesCategoryFromWhitelist()
-    {
-        // Arrange
-        _boardAccessServiceMock.Setup(s => s.EnsureAccessAsync(BoardAccess.Owner, BOARD_ID))
-            .Returns(Task.CompletedTask);
-        var service = GetService();
-
-        // Act
-        await service.RemoveCategoryFromBoardAsync(BOARD_ID, CATEGORY_ID);
-
-        // Assert
-        AssertEx.AreEqual(BoardTestData.BoardWithCategories, _whitelistBoard);
-        AssertEx.AreEqual(CategoryTestData.KanbanCategory, _removedCategory);
-
-        _boardAccessServiceMock.Verify(s => s.EnsureAccessAsync(BoardAccess.Owner, BOARD_ID), Times.Once);
-        _boardAccessServiceMock.VerifyNoOtherCalls();
-
-        _boardRepositoryMock.Verify(r => r.GetBoardForAccessCheckAsync(BOARD_ID), Times.Once);
-        _boardRepositoryMock.Verify(r => r.RemoveBoardCategoryAsync(_whitelistBoard!, _removedCategory!), Times.Once);
-        _boardRepositoryMock.VerifyNoOtherCalls();
-
-        _categoryRepositoryMock.Verify(r => r.GetKanbanCategoriesForOwnerAsync(USER_ID), Times.Once);
-        _categoryRepositoryMock.VerifyNoOtherCalls();
-    }
-
-    [Fact]
-    public async Task RemoveCategoryFromBoardAsync_WhenUserIsNotOwner_ThrowsForbiddenException()
-    {
-        // Arrange
-        _boardAccessServiceMock.Setup(s => s.EnsureAccessAsync(BoardAccess.Owner, BOARD_ID))
-            .ThrowsAsync(new ForbiddenException($"User {USER_ID} is not the owner of board {BOARD_ID}."));
-        var service = GetService();
-
-        // Act
-        Func<Task> act = async () => await service.RemoveCategoryFromBoardAsync(BOARD_ID, CATEGORY_ID);
-
-        // Assert
-        await AssertEx.Throws<ForbiddenException>(act, $"User {USER_ID} is not the owner of board {BOARD_ID}.");
-
-        _boardAccessServiceMock.Verify(s => s.EnsureAccessAsync(BoardAccess.Owner, BOARD_ID), Times.Once);
-        _boardAccessServiceMock.VerifyNoOtherCalls();
-
-        _boardRepositoryMock.Verify(r => r.GetBoardForAccessCheckAsync(It.IsAny<long>()), Times.Never);
-        _boardRepositoryMock.Verify(r => r.RemoveBoardCategoryAsync(It.IsAny<Board>(), It.IsAny<Category>()), Times.Never);
-        _boardRepositoryMock.VerifyNoOtherCalls();
-
-        _categoryRepositoryMock.VerifyNoOtherCalls();
-    }
-
-    [Fact]
-    public async Task RemoveCategoryFromBoardAsync_WhenCategoryIsNotAvailable_ThrowsAndDoesNotModifyWhitelist()
-    {
-        // Arrange
-        _boardAccessServiceMock.Setup(s => s.EnsureAccessAsync(BoardAccess.Owner, BOARD_ID))
-            .Returns(Task.CompletedTask);
-        _getKanbanCategoriesForOwnerResponse = [CategoryTestData.SecondKanbanCategory];
-        var service = GetService();
-
-        // Act
-        Func<Task> act = async () => await service.RemoveCategoryFromBoardAsync(BOARD_ID, CATEGORY_ID);
-
-        // Assert
-        await AssertEx.Throws<CategoryNotAvailableForModuleException>(
-            act, $"Category with ID {CATEGORY_ID} is not available for the kanban module.");
-
-        _boardAccessServiceMock.Verify(s => s.EnsureAccessAsync(BoardAccess.Owner, BOARD_ID), Times.Once);
-        _boardAccessServiceMock.VerifyNoOtherCalls();
-
-        _boardRepositoryMock.Verify(r => r.GetBoardForAccessCheckAsync(BOARD_ID), Times.Once);
-        _boardRepositoryMock.Verify(r => r.RemoveBoardCategoryAsync(It.IsAny<Board>(), It.IsAny<Category>()), Times.Never);
-        _boardRepositoryMock.VerifyNoOtherCalls();
-
-        _categoryRepositoryMock.Verify(r => r.GetKanbanCategoriesForOwnerAsync(USER_ID), Times.Once);
-        _categoryRepositoryMock.VerifyNoOtherCalls();
-    }
-
-    [Fact]
-    public async Task RemoveCategoryFromBoardAsync_WhenBoardDoesNotExist_ThrowsNotFoundException()
-    {
-        // Arrange
-        _boardAccessServiceMock.Setup(s => s.EnsureAccessAsync(BoardAccess.Owner, BOARD_ID))
-            .Returns(Task.CompletedTask);
-        _getBoardForAccessCheckResponse = null;
-        var service = GetService();
-
-        // Act
-        Func<Task> act = async () => await service.RemoveCategoryFromBoardAsync(BOARD_ID, CATEGORY_ID);
-
-        // Assert
-        await AssertEx.Throws<NotFoundException>(act, $"Board with ID {BOARD_ID} not found.");
-
-        _boardAccessServiceMock.Verify(s => s.EnsureAccessAsync(BoardAccess.Owner, BOARD_ID), Times.Once);
-        _boardAccessServiceMock.VerifyNoOtherCalls();
-
-        _boardRepositoryMock.Verify(r => r.GetBoardForAccessCheckAsync(BOARD_ID), Times.Once);
-        _boardRepositoryMock.Verify(r => r.RemoveBoardCategoryAsync(It.IsAny<Board>(), It.IsAny<Category>()), Times.Never);
+        _boardRepositoryMock.Verify(
+            r => r.SetBoardCategoriesAsync(It.IsAny<Board>(), It.IsAny<IReadOnlyList<Category>>()),
+            Times.Never);
         _boardRepositoryMock.VerifyNoOtherCalls();
 
         _categoryRepositoryMock.VerifyNoOtherCalls();

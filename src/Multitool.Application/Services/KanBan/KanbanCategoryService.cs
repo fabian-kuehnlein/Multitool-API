@@ -1,4 +1,5 @@
 using Multitool.Application.Interfaces;
+using Multitool.Application.Models.Kanban;
 using Multitool.Domain.Entities.Categories;
 using Multitool.Domain.Entities.Kanban;
 using Multitool.Domain.Enums;
@@ -34,29 +35,32 @@ public sealed class KanbanCategoryService(
         return categories;
     }
 
-    public async Task AddCategoryToBoardAsync(long boardId, int categoryId)
+    public async Task SetBoardCategoriesAsync(long boardId, SetBoardCategoriesRequest request)
     {
         await boardAccessService.EnsureAccessAsync(BoardAccess.Owner, boardId);
 
         var board = await GetBoardForOperationAsync(boardId);
-        var category = await GetAvailableCategoryAsync(board.OwnerId, categoryId);
+        var availableCategories = await categoryRepository.GetKanbanCategoriesForOwnerAsync(board.OwnerId);
+        var categories = new List<Category>();
 
-        await boardRepository.AddBoardCategoryAsync(board, category);
-    }
+        foreach (var categoryId in request.CategoryIds.Distinct())
+        {
+            var category = availableCategories.FirstOrDefault(c => c.Id == categoryId);
+            if (category is null)
+            {
+                throw new CategoryNotAvailableForModuleException(
+                    $"Category with ID {categoryId} is not available for the kanban module.");
+            }
 
-    public async Task RemoveCategoryFromBoardAsync(long boardId, int categoryId)
-    {
-        await boardAccessService.EnsureAccessAsync(BoardAccess.Owner, boardId);
+            categories.Add(category);
+        }
 
-        var board = await GetBoardForOperationAsync(boardId);
-        var category = await GetAvailableCategoryAsync(board.OwnerId, categoryId);
-
-        await boardRepository.RemoveBoardCategoryAsync(board, category);
+        await boardRepository.SetBoardCategoriesAsync(board, categories);
     }
 
     private async Task<Board> GetBoardForOperationAsync(long boardId)
     {
-        // The board is loaded with its tracked whitelist because Add/Remove mutate the skip navigation.
+        // The board is loaded with its tracked whitelist because Set mutates the skip navigation.
         var board = await boardRepository.GetBoardForAccessCheckAsync(boardId);
         if (board is null)
         {
@@ -64,18 +68,5 @@ public sealed class KanbanCategoryService(
         }
 
         return board;
-    }
-
-    private async Task<Category> GetAvailableCategoryAsync(int ownerId, int categoryId)
-    {
-        var categories = await categoryRepository.GetKanbanCategoriesForOwnerAsync(ownerId);
-        var category = categories.FirstOrDefault(c => c.Id == categoryId);
-        if (category is null)
-        {
-            throw new CategoryNotAvailableForModuleException(
-                $"Category with ID {categoryId} is not available for the kanban module.");
-        }
-
-        return category;
     }
 }

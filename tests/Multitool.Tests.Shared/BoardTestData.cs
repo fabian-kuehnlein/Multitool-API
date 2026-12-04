@@ -176,6 +176,9 @@ public static class BoardTestData
 
     public static UpdateBoardRequest DefaultUpdateBoardRequest => new("Renamed", "New description");
 
+    public static SetBoardCategoriesRequest DefaultSetBoardCategoriesRequest =>
+        new([CategoryTestData.KanbanCategory.Id, CategoryTestData.SecondKanbanCategory.Id]);
+
     private static Board WithDetails(Board board)
     {
         var column = DefaultColumnWithBoard;

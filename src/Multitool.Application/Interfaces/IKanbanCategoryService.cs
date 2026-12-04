@@ -1,3 +1,4 @@
+using Multitool.Application.Models.Kanban;
 using Multitool.Domain.Entities.Categories;
 
 namespace Multitool.Application.Interfaces;
@@ -14,9 +15,6 @@ public interface IKanbanCategoryService
     /// </summary>
     Task<List<Category>> ValidateBoardCategoriesAsync(long boardId, IReadOnlyList<int> categoryIds);
 
-    /// <summary>Adds a category to the board whitelist. Owner only.</summary>
-    Task AddCategoryToBoardAsync(long boardId, int categoryId);
-
-    /// <summary>Removes a category from the board whitelist. Owner only.</summary>
-    Task RemoveCategoryFromBoardAsync(long boardId, int categoryId);
+    /// <summary>Replaces the board whitelist with the requested target categories. Owner only.</summary>
+    Task SetBoardCategoriesAsync(long boardId, SetBoardCategoriesRequest request);
 }

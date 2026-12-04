@@ -88,9 +88,7 @@ public class KanbanControllerTests
         _cardServiceMock.Setup(s => s.SetCardCategoriesAsync(It.IsAny<long>(), It.IsAny<SetCardCategoriesRequest>()))
             .Returns(Task.CompletedTask);
 
-        _kanbanCategoryServiceMock.Setup(s => s.AddCategoryToBoardAsync(It.IsAny<long>(), It.IsAny<int>()))
-            .Returns(Task.CompletedTask);
-        _kanbanCategoryServiceMock.Setup(s => s.RemoveCategoryFromBoardAsync(It.IsAny<long>(), It.IsAny<int>()))
+        _kanbanCategoryServiceMock.Setup(s => s.SetBoardCategoriesAsync(It.IsAny<long>(), It.IsAny<SetBoardCategoriesRequest>()))
             .Returns(Task.CompletedTask);
 
         return new KanbanController(
@@ -149,7 +147,7 @@ public class KanbanControllerTests
         var controller = GetController();
 
         // Act
-        var result = await controller.GetBoardById(BOARD_ID);
+        var result = await controller.GetBoard(BOARD_ID);
 
         // Assert
         AssertEx.Ok(result, _getBoardResponse);
@@ -296,7 +294,7 @@ public class KanbanControllerTests
         var controller = GetController();
 
         // Act
-        var result = await controller.CreateCard(request);
+        var result = await controller.CreateCard(BOARD_ID, request);
 
         // Assert
         AssertEx.Created(result, _createCardResponse);
@@ -316,7 +314,7 @@ public class KanbanControllerTests
         var controller = GetController();
 
         // Act
-        var result = await controller.GetCardById(CARD_ID);
+        var result = await controller.GetCard(CARD_ID);
 
         // Assert
         AssertEx.Ok(result, _getCardResponse);
@@ -410,43 +408,23 @@ public class KanbanControllerTests
         _kanbanCategoryServiceMock.VerifyNoOtherCalls();
     }
 
-    // POST api/kanban/boards/{boardId}/categories/{categoryId}
+    // PUT api/kanban/boards/{boardId}/categories
 
     [Fact]
-    public async Task AddBoardCategory_ReturnsNoContent()
+    public async Task SetBoardCategories_ReturnsNoContent()
     {
         // Arrange
+        var request = BoardTestData.DefaultSetBoardCategoriesRequest;
         var controller = GetController();
 
         // Act
-        var result = await controller.AddBoardCategory(BOARD_ID, CATEGORY_ID);
+        var result = await controller.SetBoardCategories(BOARD_ID, request);
 
         // Assert
         AssertEx.NoContent(result);
 
         _kanbanCategoryServiceMock.Verify(
-            s => s.AddCategoryToBoardAsync(BOARD_ID, CATEGORY_ID), Times.Once);
-        _kanbanCategoryServiceMock.VerifyNoOtherCalls();
-        _boardServiceMock.VerifyNoOtherCalls();
-        _cardServiceMock.VerifyNoOtherCalls();
-    }
-
-    // DELETE api/kanban/boards/{boardId}/categories/{categoryId}
-
-    [Fact]
-    public async Task RemoveBoardCategory_ReturnsNoContent()
-    {
-        // Arrange
-        var controller = GetController();
-
-        // Act
-        var result = await controller.RemoveBoardCategory(BOARD_ID, CATEGORY_ID);
-
-        // Assert
-        AssertEx.NoContent(result);
-
-        _kanbanCategoryServiceMock.Verify(
-            s => s.RemoveCategoryFromBoardAsync(BOARD_ID, CATEGORY_ID), Times.Once);
+            s => s.SetBoardCategoriesAsync(BOARD_ID, request), Times.Once);
         _kanbanCategoryServiceMock.VerifyNoOtherCalls();
         _boardServiceMock.VerifyNoOtherCalls();
         _cardServiceMock.VerifyNoOtherCalls();
