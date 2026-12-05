@@ -42,7 +42,7 @@ dotnet test tests/Multitool.Infrastructure.Tests/Multitool.Infrastructure.Tests.
 
 - `tests/Multitool.Tests.Shared` is a plain class library (shared test data), not a test project — don't run it as one.
 - Focus a single test with `dotnet test <proj> -c Release --no-build --filter <FullyQualifiedName~Name>`.
-- CI (`.github/workflows/ci.yml`) builds Release then runs the three test projects separately. Renovate (not Dependabot) handles NuGet bumps; `.github/disabled.dependabot.yml` is intentionally disabled.
+- CI (`.github/workflows/ci.yml`) builds Release then runs the three test projects separately. Renovate (not Dependabot) handles NuGet bumps.
 
 ## Migrations
 
@@ -57,3 +57,11 @@ dotnet test tests/Multitool.Infrastructure.Tests/Multitool.Infrastructure.Tests.
 - Login is rate-limited (5/min per IP, `login-limit` policy). Registration is admin-only via `AdminController`; there is no public registration endpoint and no `AdminKey` anymore. Administrative routes use `[Authorize(Roles = "Admin")]`.
 - Per-user data isolation is enforced through EF Core global query filters in `AppDbContext` (see `IUserEntity`/`IUserContext`). `FindAsync` bypasses query filters — use `FirstOrDefaultAsync` instead.
 - Swagger is enabled only in Development (`/swagger`). Background cron jobs (`CleanUpPastEventsCronJob`, `CleanUpPastTodosCronJob`) run every minute in dev config and purge old data.
+
+## Dependency Management
+
+- Renovate is configured to ignore NuGet major version updates.
+- Major dependency upgrades (e.g. .NET, EF Core, ASP.NET Core, Npgsql, Swashbuckle, Microsoft.Extensions packages) must be evaluated and performed manually.
+- Do not propose or automatically apply major version upgrades as part of routine dependency maintenance.
+- Minor and patch updates are handled through Renovate and can be applied normally.
+- When reviewing dependencies, assume the current major version is intentional unless explicitly instructed otherwise.
