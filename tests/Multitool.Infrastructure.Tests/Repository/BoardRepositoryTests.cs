@@ -7,6 +7,7 @@ using Multitool.Tests.Shared.Assertions;
 
 namespace Multitool.Infrastructure.Tests;
 
+[Collection("PostgreSQL integration tests")]
 public class BoardRepositoryTests : RepositoryTestBase
 {
     private readonly BoardRepository _sut;
@@ -14,20 +15,19 @@ public class BoardRepositoryTests : RepositoryTestBase
     private int _memberId;
     private int _otherUserId;
 
-    public BoardRepositoryTests()
+    public BoardRepositoryTests(PostgresFixture fixture) : base(fixture)
     {
         _sut = new BoardRepository(Context);
-        SetupUsers();
     }
 
-    private void SetupUsers()
+    protected override async Task InitializeTestDataAsync()
     {
         var owner = BoardTestData.CreateUser("owner");
         var member = BoardTestData.CreateUser("member");
         var other = BoardTestData.CreateUser("other");
 
         Context.Users.AddRange(owner, member, other);
-        Context.SaveChanges();
+        await Context.SaveChangesAsync();
 
         _ownerId = owner.Id;
         _memberId = member.Id;

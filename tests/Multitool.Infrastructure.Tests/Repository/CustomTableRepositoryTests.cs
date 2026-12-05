@@ -7,11 +7,12 @@ using Multitool.Tests.Shared.Assertions;
 
 namespace Multitool.Infrastructure.Tests;
 
+[Collection("PostgreSQL integration tests")]
 public class CustomTableRepositoryTests : RepositoryTestBase
 {
     private readonly CustomTableRepository _sut;
 
-    public CustomTableRepositoryTests()
+    public CustomTableRepositoryTests(PostgresFixture fixture) : base(fixture)
     {
         _sut = new CustomTableRepository(Context);
     }

@@ -1,4 +1,3 @@
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Multitool.Domain.Entities.Categories;
@@ -13,37 +12,33 @@ using Multitool.Tests.Shared.Assertions;
 
 namespace Multitool.Infrastructure.Tests;
 
-public class AppDbContextTests : IDisposable
+[Collection("PostgreSQL integration tests")]
+public class AppDbContextTests : IAsyncLifetime
 {
-    private readonly SqliteConnection _connection;
     private readonly DbContextOptions<AppDbContext> _options;
     private readonly Mock<IUserContext> _userContextMock;
+    private readonly PostgresFixture _fixture;
 
     private static readonly int USER_ID = AuthTestData.DefaultUser.Id;
     private static readonly int OTHER_USER_ID = AuthTestData.DefaultUser.Id + 1;
 
-    public AppDbContextTests()
+    public AppDbContextTests(PostgresFixture fixture)
     {
-        _connection = new SqliteConnection("Filename=:memory:");
-        _connection.Open();
+        _fixture = fixture;
 
         _userContextMock = new Mock<IUserContext>();
         _userContextMock.SetupGet(c => c.UserId).Returns(USER_ID);
 
         _options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseSqlite(_connection)
+            .UseNpgsql(fixture.ConnectionString)
             .Options;
-
-        using var context = CreateContext();
-        context.Database.EnsureCreated();
     }
 
     private AppDbContext CreateContext() => new(_options, _userContextMock.Object);
 
-    public void Dispose()
-    {
-        _connection.Dispose();
-    }
+    public Task InitializeAsync() => _fixture.ResetAsync();
+
+    public Task DisposeAsync() => Task.CompletedTask;
 
     // SaveChangesAsync
 

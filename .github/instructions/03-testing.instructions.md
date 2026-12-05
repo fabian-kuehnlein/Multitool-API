@@ -545,13 +545,14 @@ public class TodoServiceTests
 
 ### Repository (integration tests against DB)
 
-The repository is tested **against a real (in-memory/SQLite) database** – no mocks.
+Repository tests run against a shared PostgreSQL container managed by Testcontainers.
+The fixture applies the EF Core migrations once and uses Respawn to reset data between tests.
 
 #### Standard Repository Test Class Structure
 
 All repository integration test classes (`*RepositoryTests.cs`) **must follow a standardized layout structure**:
 
-1. **Inherit `RepositoryTestBase`**: Test class inherits from `RepositoryTestBase` to access the database `Context`.
+1. **Inherit `RepositoryTestBase`**: Test class inherits from `RepositoryTestBase` to access the database `Context`. Add the shared PostgreSQL collection and pass its `PostgresFixture` to the base class.
 2. **Direct Repository Instance (No `GetRepository()` method)**:
    - Unlike Controller or Service tests, Repository tests **do NOT use a `GetRepository()` factory method** because there are no mocks to setup or reset.
    - Declare a private field for the repository instance (`private readonly TodoRepository _todoRepository;`).
@@ -570,17 +571,16 @@ public class TodoRepositoryTests : RepositoryTestBase
     private readonly TodoRepository _todoRepository;
     private int _categoryId;
 
-    public TodoRepositoryTests()
+    public TodoRepositoryTests(PostgresFixture fixture) : base(fixture)
     {
         _todoRepository = new TodoRepository(Context);
-        SetupCategory();
     }
 
-    private void SetupCategory()
+    protected override async Task InitializeTestDataAsync()
     {
         var category = TodoTestData.DefaultCategory;
         Context.Categories.Add(category);
-        Context.SaveChanges();
+        await Context.SaveChangesAsync();
         _categoryId = category.Id;
     }
 
@@ -639,7 +639,7 @@ public class TodoRepositoryTests : RepositoryTestBase
 
 #### Do not test (repository)
 - Simple `FindAsync` wrappers without logic of their own – no dedicated test needed
-- `EF.Functions.ILike` / Postgres-specific functions with SQLite – separate test with Testcontainers, or rewrite the method to use `ToLower().Contains()`
+- PostgreSQL-specific query behavior should be tested against the shared Testcontainers PostgreSQL fixture.
 
 ---
 

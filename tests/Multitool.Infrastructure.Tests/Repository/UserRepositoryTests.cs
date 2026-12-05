@@ -6,11 +6,12 @@ using Multitool.Tests.Shared.Assertions;
 
 namespace Multitool.Infrastructure.Tests;
 
+[Collection("PostgreSQL integration tests")]
 public class UserRepositoryTests : RepositoryTestBase
 {
     private readonly UserRepository _sut;
 
-    public UserRepositoryTests()
+    public UserRepositoryTests(PostgresFixture fixture) : base(fixture)
     {
         _sut = new UserRepository(Context);
     }

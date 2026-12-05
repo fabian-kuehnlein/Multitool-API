@@ -6,25 +6,25 @@ using Multitool.Tests.Shared.Assertions;
 
 namespace Multitool.Infrastructure.Tests;
 
+[Collection("PostgreSQL integration tests")]
 public class CardRepositoryTests : RepositoryTestBase
 {
     private readonly CardRepository _sut;
     private int _ownerId;
     private int _memberId;
 
-    public CardRepositoryTests()
+    public CardRepositoryTests(PostgresFixture fixture) : base(fixture)
     {
         _sut = new CardRepository(Context);
-        SetupUsers();
     }
 
-    private void SetupUsers()
+    protected override async Task InitializeTestDataAsync()
     {
         var owner = BoardTestData.CreateUser("owner");
         var member = BoardTestData.CreateUser("member");
 
         Context.Users.AddRange(owner, member);
-        Context.SaveChanges();
+        await Context.SaveChangesAsync();
 
         _ownerId = owner.Id;
         _memberId = member.Id;
