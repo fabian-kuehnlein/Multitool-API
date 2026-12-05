@@ -19,6 +19,11 @@ public static class Setup
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<IUserService, UserService>();
 
+        services.AddScoped<IBoardAccessService, BoardAccessService>();
+        services.AddScoped<IBoardService, BoardService>();
+        services.AddScoped<ICardService, CardService>();
+        services.AddScoped<IKanbanCategoryService, KanbanCategoryService>();
+
         services.AddScoped<ICalendarService, CalendarService>();
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<ICustomTableService, CustomTableService>();
