@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Moq;
-using Multitool.Domain.Entities.Categories;
+using Multitool.Domain.Entities.Shared;
 using Multitool.Domain.Entities.CustomTable;
 using Multitool.Domain.Entities.Todo;
-using Multitool.Domain.Entities.WorkTimePlanner;
+using Multitool.Domain.Entities.WorkTime;
 using Multitool.Domain.Enums;
-using Multitool.Domain.Interfaces;
+using Multitool.Domain.Interfaces.Context;
 using Multitool.Infrastructure.Data;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;

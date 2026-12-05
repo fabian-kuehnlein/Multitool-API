@@ -1,4 +1,4 @@
-namespace Multitool.Application.Models.Info;
+namespace Multitool.Application.Models.CustomTable;
 
 public record TableDetail
 {

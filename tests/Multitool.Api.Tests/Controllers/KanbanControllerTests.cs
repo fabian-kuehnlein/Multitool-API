@@ -1,6 +1,6 @@
 using Moq;
 using Multitool.Api.Controllers;
-using Multitool.Application.Interfaces;
+using Multitool.Application.Interfaces.Kanban;
 using Multitool.Application.Models.Kanban;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;

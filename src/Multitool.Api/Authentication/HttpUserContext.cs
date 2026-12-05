@@ -1,5 +1,5 @@
 using Multitool.Api.Extensions;
-using Multitool.Domain.Interfaces;
+using Multitool.Domain.Interfaces.Context;
 
 namespace Multitool.Api.Authentication;
 

@@ -1,7 +1,6 @@
 using Multitool.Application.Models.CustomTable;
 using Multitool.Domain.Entities.CustomTable;
 using Multitool.Domain.Enums;
-using Multitool.Application.Models.Info;
 
 namespace Multitool.Tests.Shared;
 

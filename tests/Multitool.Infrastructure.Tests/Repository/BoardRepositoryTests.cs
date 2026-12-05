@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using Multitool.Domain.Entities.Categories;
+using Multitool.Domain.Entities.Shared;
 using Multitool.Domain.Entities.Kanban;
-using Multitool.Infrastructure.Repositories;
+using Multitool.Infrastructure.Repositories.Kanban;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 

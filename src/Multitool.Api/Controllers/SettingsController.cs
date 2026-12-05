@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Multitool.Application.Interfaces;
-using Multitool.Application.Models.Settings;
+using Multitool.Application.Interfaces.Shared;
+using Multitool.Application.Models.Shared;
 
 namespace Multitool.Api.Controllers;
 

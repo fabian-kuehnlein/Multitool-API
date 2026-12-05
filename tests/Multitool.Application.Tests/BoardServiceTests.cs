@@ -1,14 +1,15 @@
 using Mapster;
 using Moq;
-using Multitool.Application.Interfaces;
-using Multitool.Application.Mappings;
+using Multitool.Application.Interfaces.Kanban;
 using Multitool.Application.Models.Kanban;
-using Multitool.Application.Services;
-using Multitool.Domain.Entities.Config;
+using Multitool.Application.Services.Kanban;
+using Multitool.Domain.Entities.Identity;
 using Multitool.Domain.Entities.Kanban;
 using Multitool.Domain.Enums;
 using Multitool.Domain.Exceptions;
-using Multitool.Domain.Interfaces;
+using Multitool.Domain.Interfaces.Context;
+using Multitool.Domain.Interfaces.Identity;
+using Multitool.Domain.Interfaces.Kanban;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 

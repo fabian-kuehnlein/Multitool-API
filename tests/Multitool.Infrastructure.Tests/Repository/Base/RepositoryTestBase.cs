@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Moq;
-using Multitool.Domain.Interfaces;
+using Multitool.Domain.Interfaces.Context;
 using Multitool.Infrastructure.Data;
 using Multitool.Tests.Shared;
 

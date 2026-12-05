@@ -1,7 +1,6 @@
 using Multitool.Api.Extensions;
-using Multitool.Application.Models.Account;
-using Multitool.Application.Models.User;
-using Multitool.Domain.Entities.Config;
+using Multitool.Application.Models.Identity;
+using Multitool.Domain.Entities.Identity;
 using Multitool.Domain.Enums;
 
 namespace Multitool.Tests.Shared;

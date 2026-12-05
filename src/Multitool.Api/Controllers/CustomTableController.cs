@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Multitool.Application.Interfaces;
+using Multitool.Application.Interfaces.CustomTable;
 using Multitool.Application.Models.CustomTable;
 
 namespace Multitool.Api.Controllers;

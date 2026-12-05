@@ -1,8 +1,7 @@
 using Moq;
 using Multitool.Api.Controllers;
-using Multitool.Application.Interfaces;
+using Multitool.Application.Interfaces.CustomTable;
 using Multitool.Application.Models.CustomTable;
-using Multitool.Application.Models.Info;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 

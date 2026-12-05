@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using Multitool.Domain.Entities.Categories;
-using Multitool.Infrastructure.Repositories;
+using Multitool.Domain.Entities.Shared;
+using Multitool.Infrastructure.Repositories.Shared;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 

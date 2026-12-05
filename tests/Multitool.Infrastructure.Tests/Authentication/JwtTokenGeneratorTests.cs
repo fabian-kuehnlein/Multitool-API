@@ -1,6 +1,6 @@
 using FluentAssertions;
 using Microsoft.Extensions.Configuration;
-using Multitool.Domain.Entities.Config;
+using Multitool.Domain.Entities.Identity;
 using Multitool.Domain.Enums;
 using Multitool.Domain.Exceptions;
 using Multitool.Infrastructure.Authentication;

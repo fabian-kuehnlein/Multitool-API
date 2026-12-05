@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using Multitool.Domain.Entities.WorkTimePlanner;
-using Multitool.Infrastructure.Repositories;
+using Multitool.Domain.Entities.WorkTime;
+using Multitool.Domain.Enums;
+using Multitool.Infrastructure.Repositories.WorkTime;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 

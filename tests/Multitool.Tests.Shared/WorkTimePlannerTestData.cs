@@ -1,5 +1,6 @@
-using Multitool.Application.Models.WorkTimePlanner;
-using Multitool.Domain.Entities.WorkTimePlanner;
+using Multitool.Application.Models.WorkTime;
+using Multitool.Domain.Entities.WorkTime;
+using Multitool.Domain.Enums;
 
 namespace Multitool.Tests.Shared;
 

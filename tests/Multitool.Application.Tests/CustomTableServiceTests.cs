@@ -1,13 +1,11 @@
 using Mapster;
 using Moq;
-using Multitool.Application.Mappings;
 using Multitool.Application.Models.CustomTable;
-using Multitool.Application.Models.Info;
-using Multitool.Application.Services;
+using Multitool.Application.Services.CustomTable;
 using Multitool.Domain.Entities.CustomTable;
 using Multitool.Domain.Enums;
 using Multitool.Domain.Exceptions;
-using Multitool.Domain.Interfaces;
+using Multitool.Domain.Interfaces.CustomTable;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 

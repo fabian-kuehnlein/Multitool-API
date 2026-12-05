@@ -1,15 +1,15 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Multitool.Domain.Contracts;
 using Multitool.Domain.Entities.Calendar;
-using Multitool.Domain.Entities.Categories;
-using Multitool.Domain.Entities.Config;
+using Multitool.Domain.Entities.Shared;
+using Multitool.Domain.Entities.Identity;
 using Multitool.Domain.Entities.CustomTable;
 using Multitool.Domain.Entities.Kanban;
-using Multitool.Domain.Entities.Settings;
 using Multitool.Domain.Entities.Todo;
-using Multitool.Domain.Entities.WorkTimePlanner;
+using Multitool.Domain.Entities.WorkTime;
 using Multitool.Domain.Enums;
-using Multitool.Domain.Interfaces;
+using Multitool.Domain.Interfaces.Context;
 
 namespace Multitool.Infrastructure.Data;
 

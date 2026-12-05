@@ -1,7 +1,7 @@
-using Multitool.Domain.Entities.Categories;
+using Multitool.Domain.Entities.Shared;
 using Multitool.Domain.Enums;
 using Multitool.Domain.Exceptions;
-using Multitool.Domain.Interfaces;
+using Multitool.Domain.Interfaces.Shared;
 
 namespace Multitool.Application.Extensions;
 

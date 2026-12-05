@@ -1,12 +1,13 @@
-using Mapster;
 using Moq;
-using Multitool.Application.Mappings;
-using Multitool.Application.Models.User;
-using Multitool.Application.Services;
-using Multitool.Domain.Entities.Categories;
-using Multitool.Domain.Entities.Config;
+using Multitool.Application.Models.Identity;
+using Multitool.Application.Services.Identity;
+using Multitool.Domain.Entities.Shared;
+using Multitool.Domain.Entities.Identity;
 using Multitool.Domain.Exceptions;
-using Multitool.Domain.Interfaces;
+using Multitool.Domain.Interfaces.Authentication;
+using Multitool.Domain.Interfaces.Context;
+using Multitool.Domain.Interfaces.Identity;
+using Multitool.Domain.Interfaces.Shared;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 

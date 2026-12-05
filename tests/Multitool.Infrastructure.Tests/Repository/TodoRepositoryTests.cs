@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Multitool.Domain.Entities.Todo;
-using Multitool.Infrastructure.Repositories;
+using Multitool.Infrastructure.Repositories.Todo;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 

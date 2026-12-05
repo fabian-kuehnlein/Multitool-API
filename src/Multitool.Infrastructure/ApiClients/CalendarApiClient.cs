@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Multitool.Domain.Entities.Calendar;
-using Multitool.Domain.Interfaces;
+using Multitool.Domain.Interfaces.Calendar;
 using Multitool.Infrastructure.ApiClients.Models;
 
 namespace Multitool.Infrastructure.ApiClients;

@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Multitool.Domain.Entities.Calendar;
-using Multitool.Infrastructure.Repositories;
+using Multitool.Infrastructure.Repositories.Calendar;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 

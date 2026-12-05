@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Multitool.Application.Interfaces;
-using Multitool.Application.Models.Account;
+using Multitool.Application.Interfaces.Identity;
+using Multitool.Application.Models.Identity;
 
 namespace Multitool.Api.Controllers;
 

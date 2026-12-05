@@ -1,14 +1,15 @@
 using System.Text;
 using Mapster;
 using Moq;
-using Multitool.Application.Mappings;
 using Multitool.Application.Models.Calendar;
-using Multitool.Application.Services;
+using Multitool.Application.Services.Calendar;
 using Multitool.Domain.Entities.Calendar;
-using Multitool.Domain.Entities.Categories;
+using Multitool.Domain.Entities.Shared;
 using Multitool.Domain.Entities.Todo;
 using Multitool.Domain.Exceptions;
-using Multitool.Domain.Interfaces;
+using Multitool.Domain.Interfaces.Calendar;
+using Multitool.Domain.Interfaces.Shared;
+using Multitool.Domain.Interfaces.Todo;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 

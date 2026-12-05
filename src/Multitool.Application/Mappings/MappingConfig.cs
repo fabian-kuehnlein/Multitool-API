@@ -1,17 +1,16 @@
 using Mapster;
-using Multitool.Domain.Entities.Categories;
+using Multitool.Domain.Entities.Shared;
 using Multitool.Domain.Entities.Calendar;
-using Multitool.Domain.Entities.Config;
+using Multitool.Domain.Entities.Identity;
 using Multitool.Domain.Entities.Kanban;
 using Multitool.Domain.Entities.Todo;
 using Multitool.Domain.Entities.CustomTable;
 using Multitool.Application.Models.Todo;
 using Multitool.Application.Models.CustomTable;
 using Multitool.Application.Models.Calendar;
-using Multitool.Application.Models.Category;
-using Multitool.Application.Models.Info;
 using Multitool.Application.Models.Kanban;
-using Multitool.Application.Models.User;
+using Multitool.Application.Models.Identity;
+using Multitool.Application.Models.Shared;
 
 namespace Multitool.Application.Mappings;
 

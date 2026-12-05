@@ -1,7 +1,7 @@
 using Moq;
 using Multitool.Api.Controllers;
-using Multitool.Application.Interfaces;
-using Multitool.Application.Models.WorkTimePlanner;
+using Multitool.Application.Interfaces.WorkTime;
+using Multitool.Application.Models.WorkTime;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 

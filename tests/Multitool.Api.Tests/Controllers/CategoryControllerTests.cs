@@ -1,7 +1,7 @@
 using Moq;
 using Multitool.Api.Controllers;
-using Multitool.Application.Interfaces;
-using Multitool.Application.Models.Category;
+using Multitool.Application.Interfaces.Shared;
+using Multitool.Application.Models.Shared;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 
