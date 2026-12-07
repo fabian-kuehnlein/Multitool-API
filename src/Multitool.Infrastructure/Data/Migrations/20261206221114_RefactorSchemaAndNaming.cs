@@ -312,11 +312,40 @@ namespace Multitool.Infrastructure.Data.Migrations
                 principalTable: "tables",
                 principalColumn: "id",
                 onDelete: ReferentialAction.Cascade);
+
+            migrationBuilder.Sql(
+                """
+                UPDATE shared.categories
+                SET applicable_modules = array_replace(applicable_modules, 'customtable', 'table')
+                WHERE 'customtable' = ANY(applicable_modules);
+                """);
+
+            migrationBuilder.Sql(
+                """
+                UPDATE shared.categories
+                SET applicable_modules = '{}'
+                WHERE applicable_modules @> ARRAY['calendar','table','todo','worktimeplanner','kanban']::text[]
+                  AND cardinality(applicable_modules) = 5;
+                """);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql(
+                """
+                UPDATE shared.categories
+                SET applicable_modules = ARRAY['calendar','customtable','todo','worktimeplanner','kanban']::text[]
+                WHERE applicable_modules = '{}';
+                """);
+
+            migrationBuilder.Sql(
+                """
+                UPDATE shared.categories
+                SET applicable_modules = array_replace(applicable_modules, 'table', 'customtable')
+                WHERE 'table' = ANY(applicable_modules);
+                """);
+
             migrationBuilder.DropForeignKey(
                 name: "FK_cards_columns_column_id",
                 schema: "kanban",

@@ -74,14 +74,14 @@ public class UserService(
     }
 
     private async Task CreateDefaultEntities(int userId)
-    {   
-        // Default Category     
+    {
+        // -- Default category required for category-dependent features
         await categoryRepository.CreateCategoryAsync(new Category
         {
-           UserId = userId,
-           Name = "Privat",
-           Color = "#3b82f6",
-           ApplicableModules = Enum.GetValues<AppModule>().ToList()
+            UserId = userId,
+            Name = CategoryDefaults.Name,
+            Color = CategoryDefaults.Color,
+            ApplicableModules = []
         });
     }
 }

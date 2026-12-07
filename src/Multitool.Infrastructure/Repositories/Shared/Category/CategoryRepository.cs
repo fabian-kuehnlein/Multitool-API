@@ -45,7 +45,7 @@ public class CategoryRepository(AppDbContext db) : ICategoryRepository
             .ToListAsync();
 
         return categories
-            .Where(c => c.ApplicableModules.Contains(AppModule.Kanban))
+            .Where(c => c.ApplicableModules.Count == 0 || c.ApplicableModules.Contains(AppModule.Kanban))
             .ToList();
     }
 }

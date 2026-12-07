@@ -3,7 +3,7 @@ namespace Multitool.Domain.Enums;
 public enum AppModule
 {
     Calendar,
-    CustomTable,
+    Table,
     Todo,
     WorkTimePlanner,
     Kanban

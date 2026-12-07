@@ -66,7 +66,7 @@ public class BoardRepository(AppDbContext db) : IBoardRepository
                     .Select(u => new User { Id = u.Id, Username = u.Username })
                     .ToList(),
                 Categories = b.Categories
-                    .Where(c => c.UserId == b.OwnerId && !c.IsDeleted && c.ApplicableModules.Contains(AppModule.Kanban))
+                    .Where(c => c.UserId == b.OwnerId && !c.IsDeleted && (c.ApplicableModules.Count == 0 || c.ApplicableModules.Contains(AppModule.Kanban)))
                     .Select(c => new Category
                     {
                         Id = c.Id,
@@ -159,7 +159,7 @@ public class BoardRepository(AppDbContext db) : IBoardRepository
         }
 
         return board.Categories
-            .Where(c => c.UserId == board.OwnerId && !c.IsDeleted && c.ApplicableModules.Contains(AppModule.Kanban))
+            .Where(c => c.UserId == board.OwnerId && !c.IsDeleted && (c.ApplicableModules.Count == 0 || c.ApplicableModules.Contains(AppModule.Kanban)))
             .ToList();
     }
 
