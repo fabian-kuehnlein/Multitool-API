@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Multitool.Domain.Interfaces.Authentication;
 using Multitool.Domain.Interfaces.Calendar;
-using Multitool.Domain.Interfaces.CustomTable;
+using Multitool.Domain.Interfaces.Table;
 using Multitool.Domain.Interfaces.Identity;
 using Multitool.Domain.Interfaces.Kanban;
 using Multitool.Domain.Interfaces.Shared;
@@ -12,7 +12,7 @@ using Multitool.Infrastructure.ApiClients;
 using Multitool.Infrastructure.Authentication;
 using Multitool.Infrastructure.Data;
 using Multitool.Infrastructure.Repositories.Calendar;
-using Multitool.Infrastructure.Repositories.CustomTable;
+using Multitool.Infrastructure.Repositories.Table;
 using Multitool.Infrastructure.Repositories.Identity;
 using Multitool.Infrastructure.Repositories.Kanban;
 using Multitool.Infrastructure.Repositories.Shared;
@@ -34,7 +34,7 @@ public static class Setup
 
         services.AddScoped<ICalendarRepository, CalendarRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
-        services.AddScoped<ICustomTableRepository, CustomTableRepository>();
+        services.AddScoped<ITableRepository, TableRepository>();
         services.AddScoped<ITodoRepository, TodoRepository>();
 
         services.AddScoped<IWorkDayRepository, WorkDayRepository>();

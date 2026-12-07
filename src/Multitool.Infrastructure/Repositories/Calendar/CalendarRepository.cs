@@ -20,7 +20,7 @@ public class CalendarRepository(AppDbContext db) : ICalendarRepository
                 .Select(int.Parse)
                 .ToList();
         }
-
+        
         var query = db.CalendarEvents
             .Where(e =>
                 (e.StartDateTime < end && (e.EndDateTime == null || e.EndDateTime > start))
