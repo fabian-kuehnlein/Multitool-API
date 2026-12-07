@@ -32,7 +32,17 @@ public sealed class PostgresFixture : IAsyncLifetime
         _respawner = await Respawner.CreateAsync(connection, new RespawnerOptions
         {
             DbAdapter = DbAdapter.Postgres,
-            SchemasToInclude = ["public", "custom", "worktime", "kanban"],
+            SchemasToInclude =
+            [
+                "public",
+                "calendar",
+                "custom",
+                "identity",
+                "kanban",
+                "shared",
+                "table",
+                "worktime"
+            ],
             TablesToIgnore = [new Table("public", "__EFMigrationsHistory")],
             WithReseed = true
         });

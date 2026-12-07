@@ -52,7 +52,7 @@ public class AppDbContext : DbContext
     /// Id of the currently authenticated user. Used as parameter for the global query filters.
     /// Without an authenticated user (e.g. design time) it is 0, so no user data is returned.
     /// </summary>
-    private int CurrentUserId => _userContext?.UserId ?? 0;
+    internal int CurrentUserId => _userContext?.UserId ?? 0;
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -64,7 +64,7 @@ public class AppDbContext : DbContext
         modelBuilder.HasDefaultSchema("public");
 
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
-        modelBuilder.ApplyUserQueryFilters(CurrentUserId);
+        modelBuilder.ApplyUserQueryFilters(this);
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)

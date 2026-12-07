@@ -35,6 +35,7 @@ public class TableServiceTests
 
     public TableServiceTests()
     {
+        MappingConfigBootstrapper.EnsureApplied();
         _capturedUpdatedTable = null;
         _capturedUpdatedColumn = null;
         _capturedUpdateColumnTypeChanged = false;

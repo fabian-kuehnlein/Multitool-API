@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Multitool.Domain.Entities.Calendar;
+using Multitool.Domain.Entities.Identity;
 using Multitool.Domain.Entities.Shared;
 using Multitool.Domain.Entities.Table;
 using Multitool.Domain.Entities.Todo;
@@ -226,6 +227,25 @@ public class AppDbContextTests : IAsyncLifetime
     {
         // Arrange
         await using var context = CreateContext();
+        context.Users.AddRange(
+            new User
+            {
+                Id = USER_ID,
+                Username = "settings-own",
+                PasswordHash = "hash",
+                Role = UserRole.User,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            },
+            new User
+            {
+                Id = OTHER_USER_ID,
+                Username = "settings-other",
+                PasswordHash = "hash",
+                Role = UserRole.User,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            });
         context.Settings.AddRange(
             new Setting { UserId = USER_ID, Key = "own", Value = "1", UpdatedAt = DateTime.Now },
             new Setting { UserId = OTHER_USER_ID, Key = "other", Value = "2", UpdatedAt = DateTime.Now });

@@ -68,6 +68,9 @@ public class MappingConfig : IRegister
             .Map(dest => dest.CreatedAt, src => DateTime.Now)
             .Map(dest => dest.Columns, src => new List<TableColumn> { src.Column.Adapt<TableColumn>() });
 
+        config.NewConfig<UpdateColumnOrderRequest, TableColumn>()
+            .Map(dest => dest.Id, src => src.ColumnId);
+
         // -----------------------------------------------------------------
 
         config.NewConfig<CreateUserRequest, User>()
