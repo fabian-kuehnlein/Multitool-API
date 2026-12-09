@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Multitool.Application.Interfaces;
+using Multitool.Application.Interfaces.Kanban;
 using Multitool.Application.Models.Kanban;
 
 namespace Multitool.Api.Controllers;

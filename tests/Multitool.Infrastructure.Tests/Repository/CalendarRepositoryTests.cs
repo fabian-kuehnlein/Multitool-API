@@ -1,18 +1,19 @@
 using Microsoft.EntityFrameworkCore;
 using Multitool.Domain.Entities.Calendar;
-using Multitool.Infrastructure.Repositories;
+using Multitool.Infrastructure.Repositories.Calendar;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 
 namespace Multitool.Infrastructure.Tests;
 
+[Collection("PostgreSQL integration tests")]
 public class CalendarRepositoryTests : RepositoryTestBase
 {
     private readonly CalendarRepository _sut;
 
     private static readonly DateTime Start = new DateTime(2026, 6, 1, 10, 0, 0, DateTimeKind.Utc);
 
-    public CalendarRepositoryTests()
+    public CalendarRepositoryTests(PostgresFixture fixture) : base(fixture)
     {
         _sut = new CalendarRepository(Context);
     }

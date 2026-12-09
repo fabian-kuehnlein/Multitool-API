@@ -1,5 +1,5 @@
-using Multitool.Application.Models.Category;
-using Multitool.Domain.Entities.Categories;
+using Multitool.Application.Models.Shared;
+using Multitool.Domain.Entities.Shared;
 using Multitool.Domain.Enums;
 
 namespace Multitool.Tests.Shared;

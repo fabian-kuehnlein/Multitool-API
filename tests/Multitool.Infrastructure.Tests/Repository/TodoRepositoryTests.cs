@@ -1,27 +1,27 @@
 using Microsoft.EntityFrameworkCore;
 using Multitool.Domain.Entities.Todo;
-using Multitool.Infrastructure.Repositories;
+using Multitool.Infrastructure.Repositories.Todo;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 
 namespace Multitool.Infrastructure.Tests;
 
+[Collection("PostgreSQL integration tests")]
 public class TodoRepositoryTests : RepositoryTestBase
 {
     private readonly TodoRepository _todoRepository;
     private int _categoryId;
 
-    public TodoRepositoryTests()
+    public TodoRepositoryTests(PostgresFixture fixture) : base(fixture)
     {
         _todoRepository = new TodoRepository(Context);
-        SetupCategory();
     }
 
-    private void SetupCategory()
+    protected override async Task InitializeTestDataAsync()
     {
         var category = TodoTestData.DefaultCategory;
         Context.Categories.Add(category);
-        Context.SaveChanges();
+        await Context.SaveChangesAsync();
         _categoryId = category.Id;
     }
 

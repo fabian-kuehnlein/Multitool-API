@@ -1,24 +1,28 @@
 using Microsoft.EntityFrameworkCore;
-using Multitool.Domain.Entities.Config;
-using Multitool.Domain.Entities.Settings;
-using Multitool.Infrastructure.Repositories;
+using Multitool.Domain.Entities.Identity;
+using Multitool.Domain.Entities.Shared;
+using Multitool.Infrastructure.Repositories.Shared;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 
 namespace Multitool.Infrastructure.Tests;
 
+[Collection("PostgreSQL integration tests")]
 public class SettingRepositoryTests : RepositoryTestBase
 {
     private readonly SettingRepository _settingRepository;
-    private readonly int _userId;
+    private int _userId;
 
-    public SettingRepositoryTests()
+    public SettingRepositoryTests(PostgresFixture fixture) : base(fixture)
     {
         _settingRepository = new SettingRepository(Context);
+    }
 
+    protected override async Task InitializeTestDataAsync()
+    {
         var user = AuthTestData.DefaultUser;
         Context.Users.Add(user);
-        Context.SaveChanges();
+        await Context.SaveChangesAsync();
         _userId = user.Id;
     }
 
@@ -36,7 +40,7 @@ public class SettingRepositoryTests : RepositoryTestBase
     public async Task GetSettingsAsync_WhenUserHasSettings_ReturnsOnlyUsersSettings()
     {
         // Arrange
-        var otherUser = new User { Username = "otheruser", PasswordHash = "other-hash" };
+        var otherUser = new User { Id = 2, Username = "otheruser", PasswordHash = "other-hash" };
         Context.Users.Add(otherUser);
         await Context.SaveChangesAsync();
 
@@ -59,7 +63,7 @@ public class SettingRepositoryTests : RepositoryTestBase
     public async Task GetSettingsAsync_WhenUserHasNoSettings_ReturnsEmptyList()
     {
         // Arrange
-        var otherUser = new User { Username = "otheruser", PasswordHash = "other-hash" };
+        var otherUser = new User { Id = 2, Username = "otheruser", PasswordHash = "other-hash" };
         Context.Users.Add(otherUser);
         await Context.SaveChangesAsync();
 
@@ -123,7 +127,7 @@ public class SettingRepositoryTests : RepositoryTestBase
         Assert.NotNull(dbSetting);
         AssertEx.AreEqual(_userId, dbSetting!.UserId);
         AssertEx.AreEqual("600", dbSetting.Value);
-        AssertEx.AreEqual(setting.UpdatedAt, dbSetting.UpdatedAt);
+        AssertEx.CloseTo(dbSetting.UpdatedAt, setting.UpdatedAt, TimeSpan.FromTicks(10));
     }
 
     // UpdateSettingAsync

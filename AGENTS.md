@@ -34,15 +34,21 @@ Requires .NET SDK 10 (`dotnet --version` should show 10.x).
 ```powershell
 dotnet build ./Multitool.sln -c Release
 
-# Tests run per project (mirrors CI) — no cross-project test runner
+# Run all tests from the solution root (Docker is required by infrastructure integration tests)
+dotnet test
+
+# Individual test projects can still be run separately
 dotnet test tests/Multitool.Api.Tests/Multitool.Api.Tests.csproj -c Release --no-build
 dotnet test tests/Multitool.Application.Tests/Multitool.Application.Tests.csproj -c Release --no-build
 dotnet test tests/Multitool.Infrastructure.Tests/Multitool.Infrastructure.Tests.csproj -c Release --no-build
 ```
 
+- Infrastructure integration tests use a shared Testcontainers PostgreSQL instance,
+  apply EF Core migrations, and reset test data between tests. Docker must be running;
+  no local PostgreSQL setup or connection string is required.
 - `tests/Multitool.Tests.Shared` is a plain class library (shared test data), not a test project — don't run it as one.
 - Focus a single test with `dotnet test <proj> -c Release --no-build --filter <FullyQualifiedName~Name>`.
-- CI (`.github/workflows/ci.yml`) builds Release then runs the three test projects separately. Renovate (not Dependabot) handles NuGet bumps.
+- CI (`.github/workflows/ci.yml`) restores and builds the solution, then runs the API, Application, and Infrastructure test projects in separate steps. Renovate (not Dependabot) handles NuGet bumps.
 
 ## Migrations
 

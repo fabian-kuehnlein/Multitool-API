@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Multitool.Application.Interfaces;
-using Multitool.Application.Models.WorkTimePlanner;
+using Multitool.Application.Interfaces.WorkTime;
+using Multitool.Application.Models.WorkTime;
 
 namespace Multitool.Api.Controllers;
 

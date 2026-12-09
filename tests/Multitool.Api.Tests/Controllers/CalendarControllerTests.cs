@@ -1,6 +1,6 @@
 using Moq;
 using Multitool.Api.Controllers;
-using Multitool.Application.Interfaces;
+using Multitool.Application.Interfaces.Calendar;
 using Multitool.Application.Models.Calendar;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;

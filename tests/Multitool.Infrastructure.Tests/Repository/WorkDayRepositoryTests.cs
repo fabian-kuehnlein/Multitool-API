@@ -1,16 +1,18 @@
 using Microsoft.EntityFrameworkCore;
-using Multitool.Domain.Entities.WorkTimePlanner;
-using Multitool.Infrastructure.Repositories;
+using Multitool.Domain.Entities.WorkTime;
+using Multitool.Domain.Enums;
+using Multitool.Infrastructure.Repositories.WorkTime;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 
 namespace Multitool.Infrastructure.Tests;
 
+[Collection("PostgreSQL integration tests")]
 public class WorkDayRepositoryTests : RepositoryTestBase
 {
     private readonly WorkDayRepository _sut;
 
-    public WorkDayRepositoryTests()
+    public WorkDayRepositoryTests(PostgresFixture fixture) : base(fixture)
     {
         _sut = new WorkDayRepository(Context);
     }

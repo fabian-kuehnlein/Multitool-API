@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Multitool.Api.Extensions;
-using Multitool.Application.Interfaces;
+using Multitool.Application.Interfaces.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 

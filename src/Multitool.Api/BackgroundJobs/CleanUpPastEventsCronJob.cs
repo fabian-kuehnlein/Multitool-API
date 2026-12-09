@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Microsoft.Extensions.Options;
 using Multitool.Api.Configuration;
-using Multitool.Application.Interfaces;
+using Multitool.Application.Interfaces.Calendar;
 
 namespace Multitool.Api.BackgroundJobs;
 

@@ -1,7 +1,6 @@
 using Moq;
 using Multitool.Api.Controllers;
-using Multitool.Application.Interfaces;
-using Multitool.Application.Models;
+using Multitool.Application.Interfaces.Todo;
 using Multitool.Application.Models.Todo;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;

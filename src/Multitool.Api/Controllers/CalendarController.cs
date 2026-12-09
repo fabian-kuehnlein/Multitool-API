@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Multitool.Application.Interfaces;
+using Multitool.Application.Interfaces.Calendar;
 using Multitool.Application.Models.Calendar;
 
 namespace Multitool.Api.Controllers;

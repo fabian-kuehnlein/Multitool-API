@@ -1,4 +1,4 @@
-using Multitool.Application.Models.Category;
+using Multitool.Application.Models.Shared;
 
 namespace Multitool.Application.Models.Kanban;
 

@@ -1,17 +1,16 @@
 using Mapster;
-using Multitool.Domain.Entities.Categories;
+using Multitool.Domain.Entities.Shared;
 using Multitool.Domain.Entities.Calendar;
-using Multitool.Domain.Entities.Config;
+using Multitool.Domain.Entities.Identity;
 using Multitool.Domain.Entities.Kanban;
 using Multitool.Domain.Entities.Todo;
-using Multitool.Domain.Entities.CustomTable;
+using Multitool.Domain.Entities.Table;
 using Multitool.Application.Models.Todo;
-using Multitool.Application.Models.CustomTable;
+using Multitool.Application.Models.Table;
 using Multitool.Application.Models.Calendar;
-using Multitool.Application.Models.Category;
-using Multitool.Application.Models.Info;
 using Multitool.Application.Models.Kanban;
-using Multitool.Application.Models.User;
+using Multitool.Application.Models.Identity;
+using Multitool.Application.Models.Shared;
 
 namespace Multitool.Application.Mappings;
 
@@ -65,9 +64,12 @@ public class MappingConfig : IRegister
                 c => CellValue(c)
             ));
 
-        config.NewConfig<CreateTableRequest, Table>()
+        config.NewConfig<CreateTableRequest, Multitool.Domain.Entities.Table.Table>()
             .Map(dest => dest.CreatedAt, src => DateTime.Now)
-            .Map(dest => dest.Columns, src => new List<Column> { src.Column.Adapt<Column>() });
+            .Map(dest => dest.Columns, src => new List<TableColumn> { src.Column.Adapt<TableColumn>() });
+
+        config.NewConfig<UpdateColumnOrderRequest, TableColumn>()
+            .Map(dest => dest.Id, src => src.ColumnId);
 
         // -----------------------------------------------------------------
 

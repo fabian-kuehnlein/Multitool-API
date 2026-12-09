@@ -1,6 +1,6 @@
 using Multitool.Application.Models.Kanban;
-using Multitool.Domain.Entities.Categories;
-using Multitool.Domain.Entities.Config;
+using Multitool.Domain.Entities.Shared;
+using Multitool.Domain.Entities.Identity;
 using Multitool.Domain.Entities.Kanban;
 
 namespace Multitool.Tests.Shared;

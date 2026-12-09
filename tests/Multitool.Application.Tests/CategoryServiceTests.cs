@@ -1,11 +1,10 @@
 using Mapster;
 using Moq;
-using Multitool.Application.Mappings;
-using Multitool.Application.Models.Category;
-using Multitool.Application.Services;
-using Multitool.Domain.Entities.Categories;
+using Multitool.Application.Models.Shared;
+using Multitool.Application.Services.Shared;
+using Multitool.Domain.Entities.Shared;
 using Multitool.Domain.Exceptions;
-using Multitool.Domain.Interfaces;
+using Multitool.Domain.Interfaces.Shared;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 

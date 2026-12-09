@@ -1,5 +1,5 @@
-using Multitool.Application.Models.Settings;
-using Multitool.Domain.Entities.Settings;
+using Multitool.Application.Models.Shared;
+using Multitool.Domain.Entities.Shared;
 
 namespace Multitool.Tests.Shared;
 

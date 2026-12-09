@@ -1,16 +1,17 @@
 using Microsoft.EntityFrameworkCore;
-using Multitool.Domain.Entities.Categories;
-using Multitool.Infrastructure.Repositories;
+using Multitool.Domain.Entities.Shared;
+using Multitool.Infrastructure.Repositories.Shared;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 
 namespace Multitool.Infrastructure.Tests;
 
+[Collection("PostgreSQL integration tests")]
 public class CategoryRepositoryTests : RepositoryTestBase
 {
     private readonly CategoryRepository _sut;
 
-    public CategoryRepositoryTests()
+    public CategoryRepositoryTests(PostgresFixture fixture) : base(fixture)
     {
         _sut = new CategoryRepository(Context);
     }

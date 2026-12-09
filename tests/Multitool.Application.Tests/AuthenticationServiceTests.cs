@@ -1,10 +1,9 @@
 using System.Security.Authentication;
-using Mapster;
 using Moq;
-using Multitool.Application.Mappings;
-using Multitool.Application.Services;
-using Multitool.Domain.Entities.Config;
-using Multitool.Domain.Interfaces;
+using Multitool.Application.Services.Identity;
+using Multitool.Domain.Entities.Identity;
+using Multitool.Domain.Interfaces.Authentication;
+using Multitool.Domain.Interfaces.Identity;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 

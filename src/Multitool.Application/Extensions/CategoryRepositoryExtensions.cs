@@ -1,7 +1,7 @@
-using Multitool.Domain.Entities.Categories;
+using Multitool.Domain.Entities.Shared;
 using Multitool.Domain.Enums;
 using Multitool.Domain.Exceptions;
-using Multitool.Domain.Interfaces;
+using Multitool.Domain.Interfaces.Shared;
 
 namespace Multitool.Application.Extensions;
 
@@ -15,7 +15,10 @@ internal static class CategoryRepositoryExtensions
         if (category is null)
             throw new NotFoundException($"Category with ID {categoryId} not found.");
 
-        if (category.IsDeleted || !category.ApplicableModules.Contains(module))
+        var isApplicableToModule = category.ApplicableModules.Count == 0
+            || category.ApplicableModules.Contains(module);
+
+        if (category.IsDeleted || !isApplicableToModule)
             throw new CategoryNotAvailableForModuleException(
                 $"Category '{category.Name}' is not available for the {module} module.");
 

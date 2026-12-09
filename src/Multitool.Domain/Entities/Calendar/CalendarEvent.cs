@@ -1,4 +1,4 @@
-using Multitool.Domain.Interfaces;
+using Multitool.Domain.Contracts;
 
 namespace Multitool.Domain.Entities.Calendar;
 

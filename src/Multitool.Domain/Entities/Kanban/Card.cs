@@ -1,4 +1,4 @@
-using Multitool.Domain.Entities.Categories;
+using Multitool.Domain.Entities.Shared;
 
 namespace Multitool.Domain.Entities.Kanban;
 

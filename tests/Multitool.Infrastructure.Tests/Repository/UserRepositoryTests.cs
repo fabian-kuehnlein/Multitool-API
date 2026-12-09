@@ -1,16 +1,17 @@
 using Microsoft.EntityFrameworkCore;
 using Multitool.Domain.Enums;
-using Multitool.Infrastructure.Repositories;
+using Multitool.Infrastructure.Repositories.Identity;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 
 namespace Multitool.Infrastructure.Tests;
 
+[Collection("PostgreSQL integration tests")]
 public class UserRepositoryTests : RepositoryTestBase
 {
     private readonly UserRepository _sut;
 
-    public UserRepositoryTests()
+    public UserRepositoryTests(PostgresFixture fixture) : base(fixture)
     {
         _sut = new UserRepository(Context);
     }
@@ -146,7 +147,7 @@ public class UserRepositoryTests : RepositoryTestBase
         var user1 = AuthTestData.DefaultUser;
         user1.Id = 0;
         user1.Username = "alice";
-        var user2 = new Multitool.Domain.Entities.Config.User { Id = 0, Username = "bob", PasswordHash = "hash" };
+        var user2 = new Multitool.Domain.Entities.Identity.User { Id = 0, Username = "bob", PasswordHash = "hash" };
         Context.Users.AddRange(user1, user2);
         await Context.SaveChangesAsync();
 

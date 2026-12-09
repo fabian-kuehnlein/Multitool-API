@@ -1,13 +1,13 @@
 using Mapster;
 using Moq;
-using Multitool.Application.Mappings;
-using Multitool.Application.Interfaces;
-using Multitool.Application.Models.Settings;
-using Multitool.Application.Models.WorkTimePlanner;
-using Multitool.Application.Services;
-using Multitool.Domain.Entities.WorkTimePlanner;
+using Multitool.Domain.Enums;
+using Multitool.Application.Interfaces.Shared;
+using Multitool.Application.Models.Shared;
+using Multitool.Application.Models.WorkTime;
+using Multitool.Application.Services.WorkTime;
+using Multitool.Domain.Entities.WorkTime;
 using Multitool.Domain.Exceptions;
-using Multitool.Domain.Interfaces;
+using Multitool.Domain.Interfaces.WorkTime;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 

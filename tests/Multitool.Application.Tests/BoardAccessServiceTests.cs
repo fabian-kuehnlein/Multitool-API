@@ -1,9 +1,10 @@
 using Moq;
-using Multitool.Application.Services;
+using Multitool.Application.Services.Kanban;
 using Multitool.Domain.Entities.Kanban;
 using Multitool.Domain.Enums;
 using Multitool.Domain.Exceptions;
-using Multitool.Domain.Interfaces;
+using Multitool.Domain.Interfaces.Context;
+using Multitool.Domain.Interfaces.Kanban;
 using Multitool.Tests.Shared;
 using Multitool.Tests.Shared.Assertions;
 
