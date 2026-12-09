@@ -4,6 +4,7 @@ A RESTful Web API built with **.NET 10** and **ASP.NET Core**, serving as the ba
 The application follows a **Clean Architecture** pattern and currently provides the following features:
 - **Authentication & Security** with JWT-based protection and rate limiting.
 - **Calendar** with recurring event support.
+- **Kanban** boards with columns, cards, categories and board members.
 - **Custom Table Builder** for user-defined data structures.
 - **Todo List** for task management.
 - **Work Time Planner** for tracking work days, overtime and home office usage.
@@ -44,6 +45,12 @@ The application follows a **Clean Architecture** pattern and currently provides 
 - Create, read, update, and delete task items
 - Toggle task completion status
 - Request validation for task creation and updates
+
+### Kanban
+- Create and manage boards with customizable columns
+- Create, edit, delete and move cards between columns
+- Assign categories to boards and cards
+- Manage board members and board access
 
 ### Work Time Planner
 - Create, read, update and delete individual **work days**, including start/end time, break minutes and home office flag
@@ -95,7 +102,7 @@ The solution follows a **Clean Architecture** approach with a strict separation 
 | Database | PostgreSQL |
 | Object Mapping | Mapster |
 | Containerization | Docker |
-| Testing | xUnit, Moq, FluentAssertions, SQLite (in-memory) |
+| Testing | xUnit, Moq, FluentAssertions, Testcontainers.PostgreSql, Respawn |
 | Documentation | Swagger / OpenAPI |
 | CI/CD | GitHub Actions |
 | Cryptography & Auth | BCrypt.Net-Next, JWT (JSON Web Tokens) |
@@ -112,21 +119,23 @@ Multitool.sln
 │
 ├── src/
 │   ├── Multitool.Api/                  # Entry point, controllers, middleware, background jobs
+│   │   ├── Authentication/
 │   │   ├── BackgroundJobs/
 │   │   ├── Configuration/
 │   │   ├── Controllers/
 │   │   ├── Exceptions/
-│   │   │   └── GlobalExceptionHandler.cs
 │   │   └── Extensions/
 │   │
 │   ├── Multitool.Application/          # Services, DTOs, mappings
+│   │   ├── Extensions/
 │   │   ├── Interfaces/
 │   │   ├── Mappings/
-│   │   │   └── MappingConfig.cs
 │   │   ├── Models/
-│   │   └── Services/
+│   │   ├── Services/
+│   │   └── Settings/
 │   │
 │   ├── Multitool.Domain/               # Core entities and contracts
+│   │   ├── Contracts/
 │   │   ├── Entities/
 │   │   ├── Enums/
 │   │   ├── Exceptions/
@@ -136,15 +145,20 @@ Multitool.sln
 │       ├── ApiClients/
 │       ├── Authentication/
 │       ├── Data/
-│       │   ├── Migrations/
-│       │   ├── AppDbContext.cs
+│       │   ├── Configurations/
+│       │   ├── Conventions/
+│       │   ├── Converters/
+│       │   └── Migrations/
 │       └── Repositories/
 │
 └── tests/
-    ├── Multitool.Api.Tests/            # Controller unit tests
-    ├── Multitool.Application.Tests/    # Service unit tests
-    ├── Multitool.Infrastructure.Tests/ # Repository and infrastructure unit tests
-    └── Multitool.Tests.Shared/         # Shared test fixtures and test data
+    ├── Multitool.Api.Tests/            # Controller tests
+    │   └── Controllers/
+    ├── Multitool.Application.Tests/    # Service tests
+    ├── Multitool.Infrastructure.Tests/ # Repository and PostgreSQL integration tests
+    │   ├── Fixtures/
+    │   └── Repository/
+    └── Multitool.Tests.Shared/         # Shared test data and fixtures
 ```
 
 ---
@@ -153,11 +167,21 @@ Multitool.sln
 
 All endpoints are also available via Swagger UI at `/swagger` when running in development mode.
 
-### Authentication – `/api/auth`
+### Authentication – `/api/authentication`
 
 | Method | Endpoint | Description |
 |---|---|---|
 | `POST` | `/login` | Authenticates a user and returns a JWT session token. Rate-limited by IP. |
+
+### Account – `/api/account`
+
+Self-service credential endpoints for the authenticated user.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/credentials/verify` | Verifies the current username and password before a credential change. |
+| `PUT` | `/credentials/setup` | Sets credentials during forced credential setup. |
+| `PUT` | `/credentials` | Changes credentials using the current password. |
 
 ### Administration – `/api/admin`
 
@@ -177,17 +201,47 @@ All endpoints require the `Admin` role.
 | `GET` | `/events` | Get events by date range; optionally filter by category IDs. Requires JWT. |
 | `GET` | `/events/search` | Full-text search across event title and note. Requires JWT. |
 | `POST` | `/events` | Create a new calendar event. Requires JWT. |
-| `PUT` | `/events` | Update an existing calendar event. Requires JWT. |
+| `PUT` | `/events/{id}` | Update an existing calendar event. Requires JWT. |
 | `DELETE` | `/events/{id}` | Delete a calendar event by ID. Requires JWT. |
 | `GET` | `/holidays/{year}` | Get Bavarian public holidays for a given year. |
+| `POST` | `/events/ical` | Generate and download an iCalendar file for an event. Requires JWT. |
 
 ### Category – `/api/category`
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/categories` | Get all available event categories. Requires JWT. |
+| `GET` | `/categories` | Get available categories. Requires JWT. |
+| `POST` | `/categories` | Create a category. Requires JWT. |
+| `PUT` | `/categories/{id}` | Update a category. Requires JWT. |
+| `DELETE` | `/categories/{id}` | Delete a category. Requires JWT. |
 
-### Custom Tables – `/api/customtable`
+### Kanban – `/api/kanban`
+
+All endpoints require JWT authorization.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/boards` | Get the boards accessible to the current user. |
+| `POST` | `/boards` | Create a board with default columns. |
+| `GET` | `/boards/{boardId}` | Get board details. |
+| `PUT` | `/boards/{boardId}` | Update board metadata. |
+| `DELETE` | `/boards/{boardId}` | Delete a board. |
+| `POST` | `/boards/{boardId}/columns` | Create a column. |
+| `PUT` | `/columns/{columnId}` | Rename a column. |
+| `PUT` | `/boards/{boardId}/columns/order` | Reorder board columns. |
+| `DELETE` | `/columns/{columnId}` | Delete a column. |
+| `POST` | `/boards/{boardId}/cards` | Create a card in a board. |
+| `GET` | `/cards/{cardId}` | Get a card. |
+| `PUT` | `/cards/{cardId}` | Update a card. |
+| `DELETE` | `/cards/{cardId}` | Delete a card. |
+| `PATCH` | `/cards/{cardId}/move` | Move a card to another column or position. |
+| `PUT` | `/cards/{cardId}/categories` | Set categories on a card. |
+| `PUT` | `/boards/{boardId}/categories` | Set categories available on a board. |
+| `GET` | `/boards/{boardId}/members` | Get board members. |
+| `POST` | `/boards/{boardId}/members` | Add a board member. |
+| `DELETE` | `/boards/{boardId}/members/{userId}` | Remove a board member. |
+
+### Custom Tables – `/api/table`
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -212,7 +266,7 @@ All endpoints require the `Admin` role.
 | `GET` | `/` | Get all todo items. Requires JWT. |
 | `POST` | `/` | Create a new todo item. Requires JWT. |
 | `PUT` | `/{id}` | Update an existing todo item's details. Requires JWT. |
-| `PATCH` | `/{id}/toggle` | Toggle completion status of a todo item. Requires JWT. |
+| `PATCH` | `/{id}/done` | Set a todo item's completion status. Requires JWT. |
 | `DELETE` | `/{id}` | Delete a todo item by ID. Requires JWT. |
 
 ### Work Time Planner – `/api/worktimeplanner`
@@ -220,14 +274,18 @@ All endpoints require the `Admin` role.
 | Method | Endpoint | Description |
 |---|---|---|
 | `GET` | `/workdays` | Get work days within a date range (`startDate`, `endDate`). Requires JWT. |
-| `POST` | `/workdays` | Create a new work day. Overtime/worked minutes are calculated server-side. Requires JWT. |
-| `PUT` | `/workdays/{id}` | Update an existing work day. Fails if the work day is locked. Requires JWT. |
-| `DELETE` | `/workdays/{id}` | Delete a work day. Fails if the work day is locked. Requires JWT. |
-| `GET` | `/weeksummary` | Get the saved week summary for a given `year` and `weekNumber`. Requires JWT. |
-| `POST` | `/weeksummary` | Calculate and persist the week summary (incl. overtime carried over from the previous week) for a given `year` and `weekNumber`. Requires JWT. |
-| `GET` | `/settings` | Get the current work time settings (daily target, break rules, home office limit). Requires JWT. |
-| `PUT` | `/settings` | Update the work time settings. Requires JWT. |
-| `GET` | `/homeoffice` | Get the number of home office days for a given `year` and `month`. Requires JWT. |
+| `PUT` | `/workdays` | Create or update a work day. Requires JWT. |
+| `PUT` | `/workdays/{id}/lock` | Lock or unlock a work day. Requires JWT. |
+| `DELETE` | `/workdays/{id}` | Delete a work day. Requires JWT. |
+| `GET` | `/overtime-balance` | Get the current total overtime balance. Requires JWT. |
+| `GET` | `/homeoffice` | Get home office days for a given `year` and `month`. Requires JWT. |
+
+### Settings – `/api/settings`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/` | Get the current user's settings. Requires JWT. |
+| `PATCH` | `/{module}/{key}` | Update a setting. Requires JWT. |
 
 ### Status – `/api/status`
 
@@ -247,7 +305,7 @@ Configure the following environment variables or configuration keys in your `app
 | `ConnectionStrings__DefaultConnection` | Connection string to the PostgreSQL database |
 | `CronJobs__CleanUpPastEvents` | Cron expression for background cleanup of calendar events |
 | `CronJobs__CleanUpPastEventsMonths` | Months of past calendar events to retain during cleanup (default: `3`) |
-| `CronJobs__CleanUpPastTodos` | Cron expression for background cleanup of calendar events |
+| `CronJobs__CleanUpPastTodos` | Cron expression for background cleanup of completed past todo items |
 | `CronJobs__CleanUpPastTodosDays` | Days of past todos to retain during cleanup (default: `14`) |
 | `Jwt__Key` | Secret key used to sign JWT session tokens (required) |
 | `Jwt__Issuer` | Issuer of the JWT session tokens (default: `MultitoolApi`) |
@@ -255,16 +313,16 @@ Configure the following environment variables or configuration keys in your `app
 
 ---
 
-## Test coverage:
+## Test coverage
 
 | Project | Scope |
 |---|---|
 | `Multitool.Api.Tests` | Controller tests — verifies HTTP responses, routing, and service delegation |
 | `Multitool.Application.Tests` | Service tests — verifies business logic and repository interactions |
-| `Multitool.Infrastructure.Tests` | Repository and utility tests — verifies database operations using SQLite in-memory, and checks helper logic like JWT generation |
+| `Multitool.Infrastructure.Tests` | Repository integration tests against PostgreSQL using `Testcontainers.PostgreSql`, plus infrastructure helper tests |
 | `Multitool.Tests.Shared` | Shared test fixtures, mock setups, and test seed data |
 
-Tests are written with **xUnit**, assertions use **FluentAssertions**, and dependencies are mocked with **Moq**.
+Tests are written with **xUnit**, assertions use **FluentAssertions**, and dependencies are mocked with **Moq**. Repository integration tests start a PostgreSQL container with Testcontainers and use Respawn to reset the database between tests. Docker must be running to execute these tests; SQLite is not used for repository tests.
 
 ---
 
