@@ -12,7 +12,7 @@
 
   <ItemGroup>
     <PackageReference Include="Ical.Net" Version="5.2.4" />
-    <PackageReference Include="Mapster" Version="10.0.14" />
-    <PackageReference Include="Mapster.DependencyInjection" Version="10.0.14" />
+    <PackageReference Include="Mapster" Version="10.0.16" />
+    <PackageReference Include="Mapster.DependencyInjection" Version="10.0.16" />
   </ItemGroup>
 </Project>
